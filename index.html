@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Massari — Orientation Intelligente pour Étudiants Marocains</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===================== VARIABLES & RESET ===================== */
+:root {
+  --primary: #0A5E5C;
+  --primary-light: #0D7377;
+  --primary-dark: #074847;
+  --primary-bg: rgba(10,94,92,0.06);
+  --accent: #E8973F;
+  --accent-light: #F5C27A;
+  --accent-bg: rgba(232,151,63,0.1);
+  --bg: #FAFAF8;
+  --bg-alt: #F0EFEB;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-secondary: #3A3A3A;
+  --text-muted: #7A7A7A;
+  --border: #E5E5E0;
+  --success: #2D9F5D;
+  --success-bg: rgba(45,159,93,0.1);
+  --danger: #D94452;
+  --danger-bg: rgba(217,68,82,0.08);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08), 0 16px 40px rgba(0,0,0,0.06);
+  --shadow-accent: 0 4px 20px rgba(232,151,63,0.25);
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --nav-h: 68px;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+img{max-width:100%;display:block}
+input,select{font-family:inherit}
+ul,ol{list-style:none}
+
+/* ===================== UTILITIES ===================== */
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-24{gap:24px}.gap-32{gap:32px}
+.text-center{text-align:center}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}.mt-48{margin-top:48px}.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}.mb-24{margin-bottom:24px}
+
+/* ===================== NAVIGATION ===================== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(250,250,248,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:var(--nav-h);transition:var(--transition)}
+.nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--font-display);font-size:1.6rem;color:var(--primary);display:flex;align-items:center;gap:8px}
+.nav-logo i{color:var(--accent);font-size:1.3rem}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:.9rem;font-weight:500;color:var(--text-muted);transition:var(--transition);position:relative}
+.nav-links a:hover,.nav-links a.active{color:var(--primary)}
+.nav-links a.active::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;background:var(--primary);border-radius:1px}
+.nav-cta{background:var(--primary);color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;font-size:.9rem;transition:var(--transition)}
+.nav-cta:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:var(--shadow)}
+.nav-hamburger{display:none;font-size:1.4rem;color:var(--text);padding:8px}
+.nav-mobile{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);padding:24px;flex-direction:column;gap:16px;box-shadow:var(--shadow-lg);z-index:999}
+.nav-mobile.open{display:flex}
+.nav-mobile a{font-size:1rem;font-weight:500;color:var(--text-secondary);padding:8px 0}
+.nav-mobile .nav-cta{text-align:center;display:block}
+
+/* ===================== PAGES ===================== */
+.page{display:none;opacity:0;transform:translateY(12px);transition:opacity 0.4s ease, transform 0.4s ease;padding-top:var(--nav-h)}
+.page.active{display:block}
+.page.visible{opacity:1;transform:translateY(0)}
+
+/* ===================== HERO ===================== */
+.hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;position:relative;overflow:hidden;padding:60px 0}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:orbFloat 12s ease-in-out infinite}
+.hero-bg .orb-1{width:500px;height:500px;background:var(--primary);top:-10%;right:-5%;animation-delay:0s}
+.hero-bg .orb-2{width:350px;height:350px;background:var(--accent);bottom:-5%;left:-5%;animation-delay:-4s}
+.hero-bg .orb-3{width:250px;height:250px;background:#4ECDC4;top:40%;left:30%;animation-delay:-8s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,15px) scale(.95)}}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--primary-bg);color:var(--primary);padding:8px 16px;border-radius:100px;font-size:.82rem;font-weight:600;margin-bottom:20px;border:1px solid rgba(10,94,92,0.12)}
+.hero-badge i{font-size:.7rem}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.4rem,5vw,3.6rem);line-height:1.15;color:var(--text);margin-bottom:20px}
+.hero h1 span{color:var(--primary)}
+.hero p{font-size:1.1rem;color:var(--text-muted);line-height:1.7;max-width:480px;margin-bottom:32px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;font-weight:600;font-size:.95rem;transition:var(--transition)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 12px rgba(10,94,92,0.3)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 6px 24px rgba(10,94,92,0.35)}
+.btn-secondary{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:var(--shadow-accent)}
+.btn-accent:hover{background:#D68530;transform:translateY(-2px)}
+.btn-sm{padding:10px 20px;font-size:.85rem;border-radius:8px}
+.btn-ghost{color:var(--primary);font-weight:600;padding:8px 16px}
+.btn-ghost:hover{background:var(--primary-bg)}
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center}
+.hero-card-stack{position:relative;width:360px;height:400px}
+.hero-card{position:absolute;background:var(--card);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-lg);border:1px solid var(--border);transition:var(--transition)}
+.hero-card-1{width:320px;top:0;left:20px;transform:rotate(-3deg);z-index:1}
+.hero-card-2{width:300px;top:40px;left:40px;transform:rotate(2deg);z-index:2}
+.hero-card-3{width:280px;top:80px;left:60px;transform:rotate(-1deg);z-index:3}
+.hero-card-3:hover{transform:rotate(0deg) scale(1.03)}
+.hero-card h4{font-size:.95rem;font-weight:700;margin-bottom:6px}
+.hero-card p{font-size:.82rem;color:var(--text-muted);margin-bottom:12px}
+.hero-card .match{display:flex;align-items:center;gap:8px}
+.hero-card .match-bar{flex:1;height:6px;background:var(--bg-alt);border-radius:3px;overflow:hidden}
+.hero-card .match-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.hero-card .match-pct{font-size:.82rem;font-weight:700}
+.hero-card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hero-card .tag{font-size:.72rem;padding:4px 10px;border-radius:6px;background:var(--bg-alt);color:var(--text-muted);font-weight:500}
+
+/* ===================== STATS BAR ===================== */
+.stats-bar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 48px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;box-shadow:var(--shadow);margin-top:-40px;position:relative;z-index:2}
+.stat-item{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:2rem;color:var(--primary);line-height:1.2}
+.stat-label{font-size:.82rem;color:var(--text-muted);font-weight:500;margin-top:4px}
+
+/* ===================== SECTION STYLES ===================== */
+.section{padding:80px 0}
+.section-header{text-align:center;max-width:600px;margin:0 auto 48px}
+.section-header .label{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.section-header h2{font-family:var(--font-display);font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1.2;margin-bottom:12px}
+.section-header p{color:var(--text-muted);font-size:1rem}
+
+/* ===================== HOW IT WORKS ===================== */
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;position:relative}
+.steps-grid::before{content:'';position:absolute;top:44px;left:16.66%;right:16.66%;height:2px;background:linear-gradient(90deg,var(--primary-bg),var(--border),var(--primary-bg));z-index:0}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px 28px;text-align:center;position:relative;z-index:1;transition:var(--transition)}
+.step-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:rgba(10,94,92,0.15)}
+.step-num{width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;margin:0 auto 20px;box-shadow:0 4px 12px rgba(10,94,92,0.3)}
+.step-card h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.step-card p{font-size:.88rem;color:var(--text-muted);line-height:1.6}
+
+/* ===================== FEATURES GRID ===================== */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 24px;transition:var(--transition)}
+.feature-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:rgba(10,94,92,0.12)}
+.feature-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px}
+.feature-icon.teal{background:var(--primary-bg);color:var(--primary)}
+.feature-icon.amber{background:var(--accent-bg);color:var(--accent)}
+.feature-icon.green{background:var(--success-bg);color:var(--success)}
+.feature-card h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.feature-card p{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+
+/* ===================== BAC STREAM SELECTION ===================== */
+.stream-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.stream-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:var(--transition);text-align:center}
+.stream-card:hover{border-color:var(--primary-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+.stream-card.selected{border-color:var(--primary);background:var(--primary-bg);box-shadow:0 0 0 3px rgba(10,94,92,0.15)}
+.stream-card .stream-icon{font-size:1.8rem;margin-bottom:10px}
+.stream-card h4{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.stream-card p{font-size:.78rem;color:var(--text-muted)}
+
+/* ===================== TEST ===================== */
+.test-container{max-width:680px;margin:0 auto;padding:40px 0 80px}
+.progress-wrap{margin-bottom:36px}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-info span{font-size:.85rem;font-weight:600;color:var(--text-muted)}
+.progress-info .q-num{color:var(--primary)}
+.progress-bar{height:6px;background:var(--bg-alt);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:3px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1)}
+.question-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px 36px;box-shadow:var(--shadow);animation:fadeSlideIn 0.4s ease}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.question-card h2{font-family:var(--font-display);font-size:1.5rem;line-height:1.35;margin-bottom:28px}
+.options-list{display:flex;flex-direction:column;gap:12px}
+.option-btn{display:flex;align-items:center;gap:14px;padding:16px 20px;border:2px solid var(--border);border-radius:var(--radius);text-align:left;font-size:.93rem;color:var(--text-secondary);transition:var(--transition);background:var(--card)}
+.option-btn:hover{border-color:var(--primary-light);background:var(--primary-bg);color:var(--text)}
+.option-btn.selected{border-color:var(--primary);background:var(--primary-bg);color:var(--primary-dark);font-weight:600}
+.option-btn .opt-letter{width:32px;height:32px;border-radius:8px;background:var(--bg-alt);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;transition:var(--transition)}
+.option-btn.selected .opt-letter{background:var(--primary);color:#fff}
+.test-nav{display:flex;justify-content:space-between;margin-top:28px}
+
+/* ===================== PROCESSING ===================== */
+.processing{min-height:calc(100vh - var(--nav-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.processing-orb{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));position:relative;margin-bottom:36px;animation:pulse 2s ease-in-out infinite}
+.processing-orb::before{content:'';position:absolute;inset:-20px;border-radius:50%;border:2px solid rgba(10,94,92,0.15);animation:ripple 2s ease-out infinite}
+.processing-orb::after{content:'';position:absolute;inset:-40px;border-radius:50%;border:2px solid rgba(10,94,92,0.08);animation:ripple 2s ease-out infinite 0.5s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes ripple{0%{transform:scale(0.8);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.processing h2{font-family:var(--font-display);font-size:1.6rem;margin-bottom:12px}
+.processing p{color:var(--text-muted);font-size:.95rem;transition:var(--transition)}
+.processing-steps{margin-top:32px;display:flex;flex-direction:column;gap:12px}
+.processing-step{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--text-muted);transition:var(--transition)}
+.processing-step.active{color:var(--primary);font-weight:600}
+.processing-step.done{color:var(--success)}
+.processing-step i{width:20px;text-align:center}
+
+/* ===================== RESULTS ===================== */
+.results-header{padding:48px 0 32px;text-align:center}
+.results-header h1{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:8px}
+.results-header p{color:var(--text-muted);font-size:1rem}
+.dimension-radar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:700px;margin:0 auto 40px}
+.dim-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.dim-item .dim-label{font-size:.75rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.dim-item .dim-bar{height:4px;background:var(--bg-alt);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.dim-item .dim-fill{height:100%;border-radius:2px;background:var(--primary);transition:width 1s ease}
+.dim-item .dim-val{font-size:.9rem;font-weight:700;color:var(--primary)}
+.top-careers{display:flex;flex-direction:column;gap:20px;max-width:800px;margin:0 auto}
+.career-result{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow);transition:var(--transition);cursor:pointer}
+.career-result:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.career-result-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.career-result-header .left{flex:1}
+.career-rank{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;font-weight:800;font-size:.9rem;margin-bottom:10px}
+.rank-1{background:linear-gradient(135deg,var(--accent),#D68530);color:#fff}
+.rank-2{background:var(--bg-alt);color:var(--text)}
+.rank-3{background:var(--bg-alt);color:var(--text)}
+.rank-other{background:var(--bg-alt);color:var(--text-muted)}
+.career-result h3{font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.career-result .career-desc{font-size:.88rem;color:var(--text-muted);line-height:1.5;margin-bottom:14px}
+.career-match{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.career-match .match-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;position:relative}
+.match-high{background:var(--success-bg);color:var(--success)}
+.match-med{background:var(--accent-bg);color:var(--accent)}
+.match-low{background:var(--bg-alt);color:var(--text-muted)}
+.career-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.career-meta-item{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-muted)}
+.career-meta-item i{font-size:.75rem;color:var(--primary)}
+.bac-warn{display:inline-flex;align-items:center;gap:6px;background:var(--danger-bg);color:var(--danger);padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:600;margin-top:8px}
+
+/* ===================== CAREER DETAIL ===================== */
+.detail-back{display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);font-weight:500;font-size:.9rem;margin-bottom:24px;transition:var(--transition)}
+.detail-back:hover{color:var(--primary)}
+.detail-hero{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border-radius:var(--radius-lg);padding:48px 40px;margin-bottom:32px}
+.detail-hero h1{font-family:var(--font-display);font-size:2rem;margin-bottom:8px}
+.detail-hero p{opacity:.85;font-size:1rem;max-width:600px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.detail-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px}
+.detail-card h3{font-size:1.05rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.detail-card h3 i{color:var(--accent);font-size:.9rem}
+.major-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.major-item:last-child{border-bottom:none}
+.major-item i{color:var(--primary);font-size:.7rem}
+.uni-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.uni-item:last-child{border-bottom:none}
+.uni-item .uni-loc{font-size:.78rem;color:var(--text-muted);margin-left:auto}
+
+/* ===================== ROADMAP ===================== */
+.roadmap{padding:28px 0}
+.roadmap-step{display:flex;gap:20px;position:relative;padding-bottom:32px}
+.roadmap-step:last-child{padding-bottom:0}
+.roadmap-line{position:absolute;left:19px;top:40px;bottom:0;width:2px;background:linear-gradient(180deg,var(--primary),var(--border))}
+.roadmap-step:last-child .roadmap-line{display:none}
+.roadmap-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;font-size:.85rem}
+.roadmap-dot.step-bac{background:var(--bg-alt);color:var(--text-muted)}
+.roadmap-dot.step-diploma{background:var(--primary-bg);color:var(--primary)}
+.roadmap-dot.step-master{background:var(--accent-bg);color:var(--accent)}
+.roadmap-dot.step-career{background:var(--success-bg);color:var(--success)}
+.roadmap-content{flex:1;padding-top:6px}
+.roadmap-content .step-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px}
+.roadmap-content h4{font-size:1.05rem;font-weight:700}
+
+/* ===================== UNIVERSITIES EXPLORER ===================== */
+.explorer-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;align-items:center}
+.filter-select{padding:10px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--text);background:var(--card);transition:var(--transition);min-width:160px}
+.filter-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(10,94,92,0.1)}
+.search-input{flex:1;min-width:200px;padding:10px 16px 10px 40px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--text);background:var(--card);transition:var(--transition)}
+.search-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(10,94,92,0.1)}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.85rem}
+.unis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.uni-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;transition:var(--transition)}
+.uni-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.uni-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.uni-card h3{font-size:1.05rem;font-weight:700;flex:1}
+.uni-card .uni-country{font-size:.78rem;font-weight:600;color:var(--accent);background:var(--accent-bg);padding:3px 10px;border-radius:6px;white-space:nowrap}
+.uni-card .uni-city{font-size:.84rem;color:var(--text-muted);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.uni-card .uni-city i{font-size:.7rem}
+.uni-specs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.uni-spec{font-size:.75rem;padding:4px 10px;border-radius:6px;background:var(--primary-bg);color:var(--primary);font-weight:500}
+.uni-details{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.82rem;color:var(--text-muted)}
+.uni-details span{display:flex;align-items:center;gap:6px}
+.uni-details i{font-size:.7rem;color:var(--text-muted)}
+
+/* ===================== CAREER PATHS PAGE ===================== */
+.paths-search{max-width:500px;margin:0 auto 40px}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.path-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:16px}
+.path-card:hover{border-color:var(--primary-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+.path-card .path-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.path-card h4{font-size:.95rem;font-weight:700;margin-bottom:2px}
+.path-card p{font-size:.8rem;color:var(--text-muted)}
+.path-viewer{max-width:700px;margin:0 auto}
+
+/* ===================== CTA SECTION ===================== */
+.cta-section{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border-radius:var(--radius-lg);padding:64px 48px;text-align:center;margin-top:60px}
+.cta-section h2{font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:12px}
+.cta-section p{opacity:.8;font-size:1rem;margin-bottom:28px;max-width:500px;margin-left:auto;margin-right:auto}
+.btn-white{background:#fff;color:var(--primary);font-weight:700;padding:14px 32px;border-radius:10px;transition:var(--transition)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+
+/* ===================== FOOTER ===================== */
+.footer{background:var(--text);color:rgba(255,255,255,0.7);padding:48px 0 24px;margin-top:80px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand .nav-logo{color:#fff;margin-bottom:12px}
+.footer-brand p{font-size:.85rem;line-height:1.6;max-width:280px}
+.footer h4{color:#fff;font-size:.9rem;font-weight:700;margin-bottom:16px}
+.footer ul li{margin-bottom:10px}
+.footer ul li a{font-size:.85rem;transition:var(--transition)}
+.footer ul li a:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;text-align:center;font-size:.8rem;opacity:.6}
+
+/* ===================== TOAST ===================== */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:14px 24px;border-radius:var(--radius);font-size:.9rem;font-weight:500;box-shadow:var(--shadow-lg);transform:translateY(100px);opacity:0;transition:var(--transition);z-index:9999}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:968px){
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .hero p{margin:0 auto 32px}
+  .hero-actions{justify-content:center}
+  .hero-visual{display:none}
+  .stats-bar{grid-template-columns:repeat(2,1fr);margin-top:0;padding:24px}
+  .steps-grid{grid-template-columns:1fr;max-width:400px;margin:0 auto}
+  .steps-grid::before{display:none}
+  .features-grid{grid-template-columns:1fr 1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .dimension-radar{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .nav-hamburger{display:block}
+}
+@media(max-width:640px){
+  .stats-bar{grid-template-columns:1fr 1fr;padding:20px;gap:16px}
+  .features-grid{grid-template-columns:1fr}
+  .stream-grid{grid-template-columns:1fr 1fr}
+  .unis-grid{grid-template-columns:1fr}
+  .paths-grid{grid-template-columns:1fr}
+  .question-card{padding:28px 20px}
+  .career-result-header{flex-direction:column}
+  .career-match{align-self:flex-start}
+  .detail-hero{padding:32px 24px}
+  .footer-grid{grid-template-columns:1fr}
+  .cta-section{padding:40px 24px}
+  .container{padding:0 16px}
+  .section{padding:48px 0}
+}
+
+/* ===================== ANIMATIONS ===================== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:slideUp 0.5s ease forwards}
+.stagger-1{animation-delay:.1s;opacity:0}
+.stagger-2{animation-delay:.2s;opacity:0}
+.stagger-3{animation-delay:.3s;opacity:0}
+.stagger-4{animation-delay:.4s;opacity:0}
+
+/* Réduction des mouvements pour l'accessibilité */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAVIGATION ===================== -->
+<nav class="nav" role="navigation" aria-label="Navigation principale">
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo" onclick="navigateTo('landing');return false">
+      <i class="fas fa-compass"></i> Tawjih
+    </a>
+    <div class="nav-links">
+      <a href="#" data-page="landing" class="active" onclick="navigateTo('landing');return false">Accueil</a>
+      <a href="#" data-page="test-stream" onclick="navigateTo('test-stream');return false">Test d'Orientation</a>
+      <a href="#" data-page="universities" onclick="navigateTo('universities');return false">Universites</a>
+      <a href="#" data-page="career-paths" onclick="navigateTo('career-paths');return false">Parcours</a>
+      <button class="nav-cta" onclick="navigateTo('test-stream')">Commencer le Test</button>
+    </div>
+    <button class="nav-hamburger" onclick="toggleMobile()" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile" id="navMobile" role="navigation" aria-label="Menu mobile">
+  <a href="#" onclick="navigateTo('landing');closeMobile();return false">Accueil</a>
+  <a href="#" onclick="navigateTo('test-stream');closeMobile();return false">Test d'Orientation</a>
+  <a href="#" onclick="navigateTo('universities');closeMobile();return false">Universites</a>
+  <a href="#" onclick="navigateTo('career-paths');closeMobile();return false">Parcours</a>
+  <button class="nav-cta" onclick="navigateTo('test-stream');closeMobile()">Commencer le Test</button>
+</div>
+
+<!-- ===================== PAGE: LANDING ===================== -->
+<section class="page active" id="page-landing">
+  <div class="hero">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-sparkles"></i> Plateforme d'orientation marocaine</div>
+        <h1>Trouvez votre voie,<br><span>construisez votre avenir</span></h1>
+        <p>Tawjih analyse votre profil, vos interests et votre filiere Bac pour vous recommander les carrieres et les parcours academiques les plus adaptes au Maroc et a l'international.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="navigateTo('test-stream')">
+            <i class="fas fa-rocket"></i> Passer le Test
+          </button>
+          <button class="btn btn-secondary" onclick="navigateTo('career-paths')">
+            <i class="fas fa-map"></i> Explorer les Parcours
+          </button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-stack">
+          <div class="hero-card hero-card-1">
+            <h4>Data Scientist</h4>
+            <p>Analyser les donnees pour guider les decisions strategiques.</p>
+            <div class="match">
+              <div class="match-bar"><div class="match-fill" style="width:92%;background:var(--success)"></div></div>
+              <span class="match-pct" style="color:var(--success)">92%</span>
+            </div>
+            <div class="tags"><span class="tag">Analytique</span><span class="tag">Tech</span></div>
+          </div>
+          <div class="hero-card hero-card-2">
+            <h4>Architecte</h4>
+            <p>Concevoir des espaces qui inspirent et fonctionnent.</p>
+            <div class="match">
+              <div class="match-bar"><div class="match-fill" style="width:78%;background:var(--accent)"></div></div>
+              <span class="match-pct" style="color:var(--accent)">78%</span>
+            </div>
+            <div class="tags"><span class="tag">Creatif</span><span class="tag">Pratique</span></div>
+          </div>
+          <div class="hero-card hero-card-3">
+            <h4>Medecin</h4>
+            <p>Soigner, diagnostiquer et ameliorer la sante des patients.</p>
+            <div class="match">
+              <div class="match-bar"><div class="match-fill" style="width:85%;background:var(--success)"></div></div>
+              <span class="match-pct" style="color:var(--success)">85%</span>
+            </div>
+            <div class="tags"><span class="tag">Social</span><span class="tag">Recherche</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-bar animate-in">
+      <div class="stat-item">
+        <div class="stat-num">53</div>
+        <div class="stat-label">Carrieres analysees</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Universites referencees</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8</div>
+        <div class="stat-label">Fileres Bac couvertes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">22</div>
+        <div class="stat-label">Questions du test</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="label"><i class="fas fa-route"></i> Comment ca marche</div>
+        <h2>Trois etapes vers votre avenir</h2>
+        <p>Un processus simple et intelligent pour des recommandations personnalisees.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card animate-in stagger-1">
+          <div class="step-num">1</div>
+          <h3>Choisissez votre filiere</h3>
+          <p>Selectionnez votre filiere Bac parmi les 8 options disponibles du systeme marocain.</p>
+        </div>
+        <div class="step-card animate-in stagger-2">
+          <div class="step-num">2</div>
+          <h3>Passez le test</h3>
+          <p>Repondez a 22 questions sur votre personnalite, vos interests et vos objectifs.</p>
+        </div>
+        <div class="step-card animate-in stagger-3">
+          <div class="step-num">3</div>
+          <h3>Decouvrez vos resultats</h3>
+          <p>Recevez vos 5 carrières recommandees avec les parcours academiques detailles.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--bg-alt)">
+    <div class="container">
+      <div class="section-header">
+        <div class="label"><i class="fas fa-star"></i> Fonctionnalites</div>
+        <h2>Pourquoi choisir Tawjih</h2>
+        <p>Un outil complet concu specifiquement pour les etudiants marocains.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card animate-in stagger-1">
+          <div class="feature-icon teal"><i class="fas fa-brain"></i></div>
+          <h3>Algorithme intelligent</h3>
+          <p>Analyse croisee de votre personnalite, vos competences et votre filiere Bac pour des resultats precis.</p>
+        </div>
+        <div class="feature-card animate-in stagger-2">
+          <div class="feature-icon amber"><i class="fas fa-road"></i></div>
+          <h3>Parcours visualises</h3>
+          <p>Visualisez le chemin complet depuis votre Bac jusqu'a votre carriere souhaitee, etape par etape.</p>
+        </div>
+        <div class="feature-card animate-in stagger-3">
+          <div class="feature-icon green"><i class="fas fa-university"></i></div>
+          <h3>Base de donnees complete</h3>
+          <p>30+ universites marocaines et internationales avec exigences, frais et specialisations.</p>
+        </div>
+        <div class="feature-card animate-in stagger-1">
+          <div class="feature-icon amber"><i class="fas fa-graduation-cap"></i></div>
+          <h3>Filieres Bac marocaines</h3>
+          <p>Couverture complete de toutes les filieres du Baccalaureat marocain avec correspondances adaptees.</p>
+        </div>
+        <div class="feature-card animate-in stagger-2">
+          <div class="feature-icon teal"><i class="fas fa-globe-africa"></i></div>
+          <h3>Options internationales</h3>
+          <p>Decouvrez des possibilites en France, Canada, Espagne, Allemagne et Belgique.</p>
+        </div>
+        <div class="feature-card animate-in stagger-3">
+          <div class="feature-icon green"><i class="fas fa-chart-line"></i></div>
+          <h3>Donnees sur le marche</h3>
+          <p>Informations sur la demande, les salaires et les perspectives pour chaque carriere au Maroc.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="cta-section">
+      <h2>Pret a decouvrir votre voie ?</h2>
+      <p>Le test prend environ 5 minutes et vous donne des resultats instantanement.</p>
+      <button class="btn btn-white" onclick="navigateTo('test-stream')">
+        <i class="fas fa-arrow-right"></i> Commencer maintenant
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: TEST - STREAM SELECTION ===================== -->
+<section class="page" id="page-test-stream">
+  <div class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="label"><i class="fas fa-graduation-cap"></i> Etape 1</div>
+        <h2>Quelle est votre filiere Bac ?</h2>
+        <p>Selectionnez la filiere que vous suivez ou avez obtenue au baccalaureat marocain.</p>
+      </div>
+      <div class="stream-grid" id="streamGrid"></div>
+      <div class="text-center mt-32">
+        <button class="btn btn-primary" id="btnStartTest" style="opacity:0.5;pointer-events:none" onclick="startTest()">
+          Continuer vers le test <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: TEST - QUESTIONS ===================== -->
+<section class="page" id="page-test">
+  <div class="test-container container">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Question <span class="q-num" id="qNum">1</span> sur 22</span>
+        <span id="qPercent">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="questionArea"></div>
+    <div class="test-nav">
+      <button class="btn btn-ghost" id="btnPrev" onclick="prevQuestion()" style="visibility:hidden">
+        <i class="fas fa-arrow-left"></i> Precedent
+      </button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()" style="visibility:hidden">
+        Suivant <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: PROCESSING ===================== -->
+<section class="page" id="page-processing">
+  <div class="processing">
+    <div class="processing-orb"></div>
+    <h2>Analyse de votre profil</h2>
+    <p id="processingText">Preparation de l'analyse...</p>
+    <div class="processing-steps" id="processingSteps">
+      <div class="processing-step" data-step="0"><i class="fas fa-circle-notch fa-spin"></i> Analyse de vos reponses</div>
+      <div class="processing-step" data-step="1"><i class="far fa-circle"></i> Evaluation de votre profil</div>
+      <div class="processing-step" data-step="2"><i class="far fa-circle"></i> Calcul des correspondances</div>
+      <div class="processing-step" data-step="3"><i class="far fa-circle"></i> Preparation des resultats</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: RESULTS ===================== -->
+<section class="page" id="page-results">
+  <div class="container">
+    <div class="results-header" id="resultsHeader"></div>
+    <div class="dimension-radar" id="dimensionRadar"></div>
+    <div class="top-careers" id="topCareers"></div>
+    <div class="text-center mt-48">
+      <button class="btn btn-secondary" onclick="navigateTo('test-stream');resetTest()">
+        <i class="fas fa-redo"></i> Refaire le test
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: CAREER DETAIL ===================== -->
+<section class="page" id="page-career-detail">
+  <div class="container" id="careerDetailContent"></div>
+</section>
+
+<!-- ===================== PAGE: UNIVERSITIES ===================== -->
+<section class="page" id="page-universities">
+  <div class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="label"><i class="fas fa-university"></i> Explorateur</div>
+        <h2>Base de donnees universitaire</h2>
+        <p>Explorez les universites et ecoles au Maroc et a l'international.</p>
+      </div>
+      <div class="explorer-filters" id="uniFilters"></div>
+      <div class="unis-grid" id="unisGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PAGE: CAREER PATHS ===================== -->
+<section class="page" id="page-career-paths">
+  <div class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="label"><i class="fas fa-map-signs"></i> Parcours</div>
+        <h2>Visualisez votre chemin</h2>
+        <p>Selectionnez une carriere pour voir le parcours complet du Bac a l'emploi.</p>
+      </div>
+      <div class="paths-search">
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" class="search-input" id="pathSearch" placeholder="Rechercher une carriere..." oninput="filterPaths()">
+        </div>
+      </div>
+      <div id="pathsContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><i class="fas fa-compass"></i> Tawjih</div>
+        <p>Plateforme d'orientation academique et professionnelle concue pour les etudiants marocains. Trouvez votre voie avec confiance.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#" onclick="navigateTo('landing');return false">Accueil</a></li>
+          <li><a href="#" onclick="navigateTo('test-stream');return false">Test d'Orientation</a></li>
+          <li><a href="#" onclick="navigateTo('universities');return false">Universites</a></li>
+          <li><a href="#" onclick="navigateTo('career-paths');return false">Parcours</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Filieres Bac</h4>
+        <ul>
+          <li><a href="#">Sciences Math</a></li>
+          <li><a href="#">Sciences Physiques</a></li>
+          <li><a href="#">Sciences SVT</a></li>
+          <li><a href="#">Sciences Eco</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ressources</h4>
+        <ul>
+          <li><a href="#">Guide du Bac</a></li>
+          <li><a href="#">Concours nationaux</a></li>
+          <li><a href="#">Bourses d'etudes</a></li>
+          <li><a href="#">A propos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      2025 Tawjih. Concu avec soin pour les etudiants marocains.
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   DATA : FILIERES BAC
+   ================================================================ */
+const BAC_STREAMS = [
+  { id:'SM-A', name:'Sciences Mathematiques A', icon:'fa-square-root-variable', desc:'Option A - Profil renforce en maths' },
+  { id:'SM-B', name:'Sciences Mathematiques B', icon:'fa-infinity', desc:'Option B - Maths et physique approfondies' },
+  { id:'SP',   name:'Sciences Physiques',       icon:'fa-atom', desc:'Physique et chimie experimentales' },
+  { id:'SVT',  name:'Sciences de la Vie et de la Terre', icon:'fa-dna', desc:'Biologie, geologie et ecologie' },
+  { id:'SE',   name:'Sciences Economiques',     icon:'fa-chart-pie', desc:'Economie, gestion et comptabilite' },
+  { id:'STM',  name:'Sciences Techniques Mecanique', icon:'fa-gears', desc:'Mecanique et technologie industrielle' },
+  { id:'STE',  name:'Sciences Techniques Electrique', icon:'fa-bolt', desc:'Electricite, electronique et automatique' },
+  { id:'LIT',  name:'Lettres',                  icon:'fa-book-open', desc:'Litterature, philosophie et langues' }
+];
+
+/* ================================================================
+   DATA : DIMENSIONS DU PROFIL
+   ================================================================ */
+const DIMS = [
+  { key:'tech',       label:'Technologie',  icon:'fa-microchip' },
+  { key:'analytical', label:'Analytique',   icon:'fa-brain' },
+  { key:'creative',   label:'Creativite',   icon:'fa-palette' },
+  { key:'social',     label:'Social',       icon:'fa-users' },
+  { key:'leadership', label:'Leadership',   icon:'fa-crown' },
+  { key:'practical',  label:'Pratique',     icon:'fa-wrench' },
+  { key:'research',   label:'Recherche',    icon:'fa-flask' },
+  { key:'business',   label:'Commerce',     icon:'fa-briefcase' }
+];
+
+/* ================================================================
+   DATA : QUESTIONS DU TEST (22 questions)
+   Chaque option a un objet de scores par dimension (0-3)
+   ================================================================ */
+const QUESTIONS = [
+  {
+    q: "Face a un probleme complexe, votre premier reflexe est de...",
+    opts: [
+      { t:"Decomposer le probleme en parties logiques", s:{analytical:3,tech:1} },
+      { t:"En discuter avec d'autres pour avoir differents points de vue", s:{social:3,leadership:1} },
+      { t:"Essayer des solutions pratiques jusqu'a trouver celle qui marche", s:{practical:3,tech:1} },
+      { t:"Imaginer une approche originale que personne n'a encore essayee", s:{creative:3,analytical:1} }
+    ]
+  },
+  {
+    q: "Quelle activite vous passionne le plus pendant votre temps libre ?",
+    opts: [
+      { t:"Coder, bidouiller des ordinateurs ou explorer de nouvelles technologies", s:{tech:3,analytical:1} },
+      { t:"Dessiner, peindre, photographier ou creer du contenu", s:{creative:3} },
+      { t:"Organiser des evenements ou gerer des projets avec des amis", s:{leadership:2,social:2} },
+      { t:"Lire, documenter ou mener des recherches sur un sujet qui vous intrigue", s:{research:3,analytical:1} }
+    ]
+  },
+  {
+    q: "Le sujet scolaire qui vous captive le plus est...",
+    opts: [
+      { t:"Les mathematiques et la physique", s:{analytical:3,tech:1} },
+      { t:"Les sciences de la vie et de la terre (SVT)", s:{research:2,social:1,analytical:1} },
+      { t:"L'economie et la gestion", s:{business:3,analytical:1} },
+      { t:"Le francais, la philosophie ou les langues", s:{creative:2,social:1,research:1} }
+    ]
+  },
+  {
+    q: "Dans un travail de groupe, vous endossez naturellement le role de...",
+    opts: [
+      { t:"Coordinateur : vous organisez, deleguez et suivez l'avancement", s:{leadership:3,business:1} },
+      { t:"Analyste : vous approfondissez les aspects complexes du sujet", s:{analytical:3,research:1} },
+      { t:"Mediateur : vous assurez la bonne entente et l'ecoute de chacun", s:{social:3} },
+      { t:"Realisateur : vous vous mettez au travail concret immediatement", s:{practical:3} }
+    ]
+  },
+  {
+    q: "Ce qui vous motive le plus dans une carriere, c'est...",
+    opts: [
+      { t:"Un salaire eleve et la stabilite financiere", s:{business:2,analytical:1,practical:1} },
+      { t:"Avoir un impact positif sur la vie des autres", s:{social:3,leadership:1} },
+      { t:"Innover et creer des choses qui n'existent pas encore", s:{creative:3,tech:1} },
+      { t:"Resoudre des defis intellectuels stimulants", s:{analytical:2,research:2} }
+    ]
+  },
+  {
+    q: "Votre environnement de travail ideal serait...",
+    opts: [
+      { t:"Un bureau moderne avec une equipe dynamique et des deadlines serrees", s:{tech:2,leadership:1,business:1} },
+      { t:"Un laboratoire ou un espace de recherche calme", s:{research:3,analytical:1} },
+      { t:"Un terrain, un atelier ou un chantier ou l'on manipule des choses", s:{practical:3} },
+      { t:"Un espace ouvert avec des echanges constants et de la diversite", s:{social:3,creative:1} }
+    ]
+  },
+  {
+    q: "Vous preferez apprendre en...",
+    opts: [
+      { t:"Faisant : manipulant, experimentant, construisant de vos mains", s:{practical:3} },
+      { t:"Ecoutant des experts et posant des questions", s:{social:2,research:1} },
+      { t:"Etudiant la theorie en profondeur avant de passer a la pratique", s:{research:3,analytical:1} },
+      { t:"Creant des projets personnels et en echouant jusqu'a reussir", s:{creative:2,tech:2} }
+    ]
+  },
+  {
+    q: "Face a l'incertitude et au risque, vous...",
+    opts: [
+      { t:"Prenez des risques calcules apres une analyse minutieuse", s:{analytical:2,business:2} },
+      { t:"Evitez le risque au maximum et preferez la securite", s:{research:1,practical:2,social:1} },
+      { t:"Embrassez l'incertitude comme une opportunite d'innover", s:{creative:3,leadership:1} },
+      { t:"Prenez des risques audacieux si le gain potentiel est eleve", s:{business:2,leadership:2} }
+    ]
+  },
+  {
+    q: "Votre rapport avec la technologie est...",
+    opts: [
+      { t:"Vous etes un passionne : vous suivez les tendances tech de pres", s:{tech:3} },
+      { t:"Pratique : vous utilisez les outils necessaires sans plus", s:{practical:2,business:1} },
+      { t:"Curieux mais pas obsede : vous appreciez quand c'est utile", s:{social:1,creative:1,research:1} },
+      { t:"Distant : vous preferez les activites manuelles ou humaines", s:{practical:1,social:2,creative:1} }
+    ]
+  },
+  {
+    q: "Si vous deviez creer quelque chose, ce serait...",
+    opts: [
+      { t:"Une application mobile ou un site web utile", s:{tech:3,creative:1} },
+      { t:"Une entreprise ou un projet a forte valeur financiere", s:{business:3,leadership:1} },
+      { t:"Une oeuvre d'art, un film ou une piece litteraire", s:{creative:3} },
+      { t:"Un produit physique, un meuble ou un prototype technique", s:{practical:3,creative:1} }
+    ]
+  },
+  {
+    q: "Le domaine qui vous intrigue le plus en ce moment est...",
+    opts: [
+      { t:"L'intelligence artificielle et la data", s:{tech:3,analytical:1} },
+      { t:"La sante et les avancees medicales", s:{research:2,social:2} },
+      { t:"L'entrepreneuriat et les startups", s:{business:3,leadership:1} },
+      { t:"L'architecture et le design d'espace", s:{creative:2,practical:2} }
+    ]
+  },
+  {
+    q: "Votre style de communication est plutot...",
+    opts: [
+      { t:"Direct et structure : vous allez droit au but avec des faits", s:{analytical:2,business:1,leadership:1} },
+      { t:"Empathique et a l'ecoute : vous adaptez votre message a l'autre", s:{social:3} },
+      { t:"Persuasif et charismatique : vous savez convaincre une audience", s:{leadership:3,business:1} },
+      { t:"Visuel et narratif : vous racontez des histoires pour illustrer", s:{creative:3,social:1} }
+    ]
+  },
+  {
+    q: "Ce qui vous frustre le plus, c'est...",
+    opts: [
+      { t:"Les taches repetitives et monotones sans defi intellectuel", s:{analytical:1,creative:2,tech:1} },
+      { t:"Travailler seul sans interactions humaines", s:{social:3} },
+      { t:"Les procedures rigides et le manque de liberte creatrice", s:{creative:3,leadership:1} },
+      { t:"Les travaux purement theoriques sans application concrete", s:{practical:3,tech:1} }
+    ]
+  },
+  {
+    q: "Votre plus grande force est...",
+    opts: [
+      { t:"La rigueur analytique et la capacite a resoudre des problemes complexes", s:{analytical:3} },
+      { t:"La creativite et la capacite a voir les choses differemment", s:{creative:3} },
+      { t:"L'intelligence emotionnelle et la facilite a comprendre les autres", s:{social:3} },
+      { t:"La determination et la capacite a atteindre des objectifs ambitieux", s:{leadership:3,business:1} }
+    ]
+  },
+  {
+    q: "Comment vous voyez-vous dans 10 ans ?",
+    opts: [
+      { t:"Expert reconnu dans un domaine technique ou scientifique", s:{research:2,analytical:2,tech:1} },
+      { t:"Dirigeant d'une entreprise ou d'une equipe importante", s:{leadership:3,business:2} },
+      { t:"Professionnel dont le travail ameliore concretement la societe", s:{social:3,research:1} },
+      { t:"Createur ou artisan dont le travail est apprecie et demande", s:{creative:2,practical:2} }
+    ]
+  },
+  {
+    q: "Le type de projet qui vous excite le plus est...",
+    opts: [
+      { t:"Developper un systeme complexe ou une plateforme numerique", s:{tech:3,analytical:1} },
+      { t:"Lancer un produit ou service sur le marche", s:{business:3,leadership:1} },
+      { t:"Mener une etude approfondie sur un phenomene scientifique", s:{research:3,analytical:1} },
+      { t:"Concevoir un objet, un batiment ou une experience utilisateur", s:{creative:2,practical:2} }
+    ]
+  },
+  {
+    q: "Votre relation avec les chiffres et les donnees...",
+    opts: [
+      { t:"Vous adorez : les chiffres racontent une histoire pour vous", s:{analytical:3,business:1} },
+      { t:"Ca va : vous les utilisez quand c'est necessaire sans passion", s:{practical:2,social:1} },
+      { t:"Vous les fuyez : vous preferez les mots, les images ou les actions", s:{creative:2,social:2} },
+      { t:"Vous les trouvez utiles surtout pour prendre des decisions", s:{business:3,leadership:1} }
+    ]
+  },
+  {
+    q: "L'impact que vous voulez avoir sur le monde...",
+    opts: [
+      { t:"Transformer la societe par l'innovation technologique", s:{tech:3,creative:1} },
+      { t:"Aider directement des personnes en difficulte", s:{social:3} },
+      { t:"Creer de la richesse economique et des emplois", s:{business:3,leadership:1} },
+      { t:"Faire avancer les connaissances scientifiques humaines", s:{research:3} }
+    ]
+  },
+  {
+    q: "Comment reagissez-vous face a un echec ?",
+    opts: [
+      { t:"Vous analysez ce qui n'a pas marche et ajustez votre approche", s:{analytical:2,research:1,practical:1} },
+      { t:"Vous vous relevez rapidement et tentez une nouvelle strategie", s:{leadership:2,business:2} },
+      { t:"Vous en parlez avec des proches pour avoir du soutien", s:{social:3} },
+      { t:"Vous voyez l'echec comme une source d'inspiration pour creer differemment", s:{creative:3} }
+    ]
+  },
+  {
+    q: "Si vous pouviez changer une chose au Maroc, ce serait...",
+    opts: [
+      { t:"Le systeme educatif pour le rendre plus moderne et equitable", s:{social:2,research:1,leadership:1} },
+      { t:"L'ecosysteme startup et l'innovation technologique", s:{tech:2,business:2} },
+      { t:"Les infrastructures et le cadre de vie dans les villes", s:{practical:2,creative:2} },
+      { t:"L'economie et la creation d'opportunites pour les jeunes", s:{business:3,leadership:1} }
+    ]
+  },
+  {
+    q: "Votre rythme de travail ideal est...",
+    opts: [
+      { t:"Structure et organise : des horaires fixes et des objectifs clairs", s:{analytical:2,business:1,practical:1} },
+      { t:"Flexibles et libres : vous etes plus productif sans contraintes horaires", s:{creative:3} },
+      { t:"Intense et varie : des periodes de concentration suivies de travail d'equipe", s:{leadership:2,social:1,practical:1} },
+      { t:"Calme et methodique : vous preferez prendre le temps de bien faire les choses", s:{research:3,analytical:1} }
+    ]
+  }
+];
+
+/* ================================================================
+   DATA : 53 CARRIERES
+   dims = poids de chaque dimension (0.0 - 1.0)
+   bac = filieres Bac eligibles
+   ================================================================ */
+const CAREERS = [
+  // --- TECHNOLOGIE (10) ---
+  { id:'software-engineer', title:'Ingenieur Logiciel', cat:'tech', icon:'fa-code',
+    desc:'Conçoit, developpe et maintient des logiciels, applications et systemes informatiques pour repondre a des besoins specifiques.',
+    dims:{tech:.9,analytical:.7,creative:.4,social:.1,leadership:.1,practical:.4,research:.2,business:.1},
+    bac:['SM-A','SM-B','SP','STM','STE'],
+    majors:['Informatique - FST','Genie Informatique - ENSIAS','Genie Logiciel - ENSA','Informatique - EMI'],
+    unis:['EMI','ENSIAS','FST','ENSA','U. Mohammed V','U. Hassan II','U. Paris-Saclay','U. de Montreal'],
+    salary:'15 000 - 45 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques A/B'},{s:'Concours',l:'CPGE ou Admission directe FST/ENSA'},{s:'Diplome',l:'Genie Informatique - ENSIAS'},{s:'Master',l:'Genie Logiciel ou SI'},{s:'Carriere',l:'Ingenieur Logiciel'}]},
+
+  { id:'ai-engineer', title:'Ingenieur Intelligence Artificielle', cat:'tech', icon:'fa-robot',
+    desc:'Developpe des systemes d\'IA, de machine learning et de deep learning pour automatiser et optimiser des processus complexes.',
+    dims:{tech:.95,analytical:.9,creative:.3,social:.1,leadership:.1,practical:.2,research:.7,business:.1},
+    bac:['SM-A','SM-B','SP'],
+    majors:['Informatique - FST','Data Science - ENSIAS','Mathematiques Appliquees','Machine Learning - Master'],
+    unis:['EMI','ENSIAS','FST','U. Mohammed V','U. Paris-Saclay','McGill','U. de Montreal'],
+    salary:'20 000 - 60 000 MAD', demand:'Explosive',
+    path:[{s:'Bac',l:'Sciences Mathematiques A'},{s:'Prepa/Concours',l:'Classes Preparatoires MPSI/MP'},{s:'Diplome',l:'Informatique - ENSIAS ou EMI'},{s:'Master',l:'Intelligence Artificielle et Data Science'},{s:'Carriere',l:'Ingenieur IA'}]},
+
+  { id:'data-scientist', title:'Data Scientist', cat:'tech', icon:'fa-chart-bar',
+    desc:'Extrait des connaissances a partir de donnees massives en utilisant des techniques statistiques et de machine learning.',
+    dims:{tech:.8,analytical:.95,creative:.2,social:.1,leadership:.1,practical:.2,research:.6,business:.3},
+    bac:['SM-A','SM-B','SP','SE'],
+    majors:['Data Science - ENSIAS','Statistiques et Economie','Informatique Decisionnelle','Mathematiques Appliquees'],
+    unis:['ENSIAS','FST','INPT','ISCAE','U. Hassan II','U. Paris-Saclay','U. de Montreal'],
+    salary:'18 000 - 50 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Economiques'},{s:'Licence',l:'Mathematiques, Informatique ou Economie'},{s:'Master',l:'Data Science ou Statistiques Appliquees'},{s:'Carriere',l:'Data Scientist'}]},
+
+  { id:'cybersecurity', title:'Expert en Cybersecurite', cat:'tech', icon:'fa-shield-halved',
+    desc:'Protege les systemes informatiques, les reseaux et les donnees contre les menaces et les attaques cybernetiques.',
+    dims:{tech:.95,analytical:.8,creative:.3,social:.1,leadership:.1,practical:.3,research:.4,business:.1},
+    bac:['SM-A','SM-B','SP','STM','STE'],
+    majors:['Securite Informatique - INPT','Informatique - FST','Genie Reseaux - ENSA','Cyberdefense'],
+    unis:['INPT','ENSIAS','FST','ENSA','U. Mohammed V','U. Paris-Saclay'],
+    salary:'18 000 - 55 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Physiques'},{s:'Diplome',l:'Informatique - INPT ou FST'},{s:'Specialisation',l:'Master Securite Informatique'},{s:'Certification',l:'CISSP, CEH ou equivalent'},{s:'Carriere',l:'Expert en Cybersecurite'}]},
+
+  { id:'ux-designer', title:'UX/UI Designer', cat:'tech', icon:'fa-pen-nib',
+    desc:'Conçoit des interfaces numeriques intuitives, esthetiques et accessibles pour les applications et sites web.',
+    dims:{tech:.5,analytical:.3,creative:.95,social:.5,leadership:.1,practical:.3,research:.2,business:.2},
+    bac:['SM-A','SM-B','SP','SVT','SE','LIT'],
+    majors:['Design d\'Interaction','MIAGE','Communication Digitale','Design Numerique'],
+    unis:['ENSA','EST','U. Hassan II','U. Cadi Ayyad','Ecole de Design','U. de Montreal'],
+    salary:'12 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Toute filiere (preferable Scientifique)'},{s:'Formation',l:'Design ou Informatique avec specialisation UX'},{s:'Portfolio',l:'Constitution d\'un portfolio de projets'},{s:'Carriere',l:'UX/UI Designer'}]},
+
+  { id:'mobile-dev', title:'Developpeur Mobile', cat:'tech', icon:'fa-mobile-screen-button',
+    desc:'Developpe des applications pour smartphones (iOS et Android) en maitrisant les frameworks et langages dedies.',
+    dims:{tech:.9,analytical:.6,creative:.5,social:.1,leadership:.1,practical:.5,research:.1,business:.2},
+    bac:['SM-A','SM-B','SP','STM','STE'],
+    majors:['Informatique - FST','Genie Informatique - ENSA','Developpement Mobile - EST'],
+    unis:['FST','ENSA','EST','ENSIAS','U. Mohammed V','U. Hassan II'],
+    salary:'12 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Physiques'},{s:'Diplome',l:'Informatique - FST ou ENSA'},{s:'Specialisation',l:'Developpement iOS/Android ou Flutter'},{s:'Carriere',l:'Developpeur Mobile'}]},
+
+  { id:'cloud-engineer', title:'Ingenieur Cloud', cat:'tech', icon:'fa-cloud',
+    desc:'Conçoit, deploie et gere des infrastructures cloud (AWS, Azure, GCP) pour les entreprises.',
+    dims:{tech:.95,analytical:.7,creative:.2,social:.1,leadership:.2,practical:.4,research:.2,business:.3},
+    bac:['SM-A','SM-B','SP','STM','STE'],
+    majors:['Informatique - FST','Genie Reseaux - INPT','Cloud Computing - Master'],
+    unis:['INPT','ENSIAS','FST','EMI','U. Paris-Saclay','TU Munich'],
+    salary:'18 000 - 50 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Techniques'},{s:'Diplome',l:'Informatique ou Reseaux - INPT/EMI'},{s:'Certification',l:'AWS/Azure/GCP Certifications'},{s:'Carriere',l:'Ingenieur Cloud'}]},
+
+  { id:'devops', title:'Ingenieur DevOps', cat:'tech', icon:'fa-infinity',
+    desc:'Automatise les processus de deploiement et de gestion des infrastructures pour accelerer la livraison logicielle.',
+    dims:{tech:.95,analytical:.7,creative:.3,social:.1,leadership:.2,practical:.5,research:.1,business:.2},
+    bac:['SM-A','SM-B','SP','STM','STE'],
+    majors:['Informatique - FST','Genie Informatique - ENSA','DevOps et Automatisation'],
+    unis:['ENSIAS','FST','INPT','EMI','U. Mohammed V'],
+    salary:'18 000 - 48 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Techniques'},{s:'Diplome',l:'Informatique - ENSIAS ou FST'},{s:'Experience',l:'Admin Systeme puis DevOps'},{s:'Carriere',l:'Ingenieur DevOps'}]},
+
+  { id:'game-dev', title:'Developpeur de Jeux Video', cat:'tech', icon:'fa-gamepad',
+    desc:'Programme et developpe des jeux video en maitrisant les moteurs de jeu comme Unity ou Unreal Engine.',
+    dims:{tech:.8,analytical:.5,creative:.9,social:.1,leadership:.1,practical:.4,research:.1,business:.2},
+    bac:['SM-A','SM-B','SP','STM','STE','LIT'],
+    majors:['Informatique - FST','Game Design - Ecoles specialisees','Genie Informatique'],
+    unis:['FST','ENSA','EST','Ecoles de Game Design (France)','U. de Montreal'],
+    salary:'10 000 - 40 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences ou Lettres (avec profil tech)'},{s:'Formation',l:'Informatique + Game Design'},{s:'Portfolio',l:'Creation de jeux personnels'},{s:'Carriere',l:'Developpeur de Jeux Video'}]},
+
+  { id:'web-dev', title:'Developpeur Web', cat:'tech', icon:'fa-globe',
+    desc:'Cree des sites et applications web en maitrisant les technologies front-end et back-end modernes.',
+    dims:{tech:.85,analytical:.5,creative:.5,social:.1,leadership:.1,practical:.5,research:.1,business:.2},
+    bac:['SM-A','SM-B','SP','STM','STE','SE','LIT'],
+    majors:['Informatique - FST','Developpement Web - EST','MIAGE','Genie Informatique'],
+    unis:['FST','EST','ENSA','ENSIAS','OFPPT','U. Hassan II'],
+    salary:'8 000 - 30 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Toute filiere (preferable Scientifique)'},{s:'Formation',l:'Informatique - FST/EST ou auto-formation'},{s:'Specialisation',l:'Frameworks modernes (React, Node.js...)'},{s:'Carriere',l:'Developpeur Web'}]},
+
+  // --- INGENIERIE (8) ---
+  { id:'mech-engineer', title:'Ingenieur Mecanicien', cat:'eng', icon:'fa-cog',
+    desc:'Conçoit, dimensionne et optimise des systemes mecaniques et des machines pour l\'industrie.',
+    dims:{tech:.6,analytical:.8,creative:.3,social:.1,leadership:.2,practical:.9,research:.3,business:.1},
+    bac:['SM-A','SM-B','SP','STM'],
+    majors:['Genie Mecanique - ENSAM','Genie Mecanique - FST','CPPM - ENSAM'],
+    unis:['ENSAM','FST','EMI','U. Moulay Ismail','U. Abdelmalek Essaadi'],
+    salary:'12 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou STM'},{s:'Concours',l:'Concours d\'acces ENSAM ou FST'},{s:'Diplome',l:'Genie Mecanique - ENSAM'},{s:'Carriere',l:'Ingenieur Mecanicien'}]},
+
+  { id:'civil-engineer', title:'Ingenieur en Genie Civil', cat:'eng', icon:'fa-building',
+    desc:'Conçoit et supervise la construction de batiments, ponts, routes et infrastructures urbaines.',
+    dims:{tech:.4,analytical:.7,creative:.3,social:.2,leadership:.3,practical:.9,research:.2,business:.2},
+    bac:['SM-A','SM-B','SP','STM'],
+    majors:['Genie Civil - EHTP','Genie Civil - FST','Architecture et Genie Civil'],
+    unis:['EHTP','FST','EMI','U. Hassan II','U. Cadi Ayyad','U. Ibn Zohr'],
+    salary:'12 000 - 40 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou STM'},{s:'Concours',l:'Concours EHTP ou FST'},{s:'Diplome',l:'Genie Civil - EHTP'},{s:'Carriere',l:'Ingenieur en Genie Civil'}]},
+
+  { id:'electrical-engineer', title:'Ingenieur Electricien', cat:'eng', icon:'fa-plug',
+    desc:'Conçoit des systemes electriques et electroniques pour l\'industrie, l\'energie et les telecommunications.',
+    dims:{tech:.7,analytical:.8,creative:.2,social:.1,leadership:.2,practical:.8,research:.3,business:.1},
+    bac:['SM-A','SM-B','SP','STE'],
+    majors:['Genie Electrique - ENSAM','Genie Electrique - FST','Electronique - INPT'],
+    unis:['ENSAM','INPT','FST','EMI','U. Mohammed V','U. Hassan II'],
+    salary:'12 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou STE'},{s:'Concours',l:'Concours ENSAM ou INPT'},{s:'Diplome',l:'Genie Electrique - ENSAM/INPT'},{s:'Carriere',l:'Ingenieur Electricien'}]},
+
+  { id:'industrial-engineer', title:'Ingenieur Industriel', cat:'eng', icon:'fa-industry',
+    desc:'Optimise les processus de production et la chaine logistique pour ameliorer l\'efficacite industrielle.',
+    dims:{tech:.5,analytical:.7,creative:.2,social:.2,leadership:.4,practical:.7,research:.2,business:.5},
+    bac:['SM-A','SM-B','SP','STM','STE','SE'],
+    majors:['Genie Industriel - ENSAM','Organisation Industrielle - FST','Logistique - EST'],
+    unis:['ENSAM','FST','EST','EMI','ISCAE','U. Moulay Ismail'],
+    salary:'12 000 - 38 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences ou Economiques'},{s:'Diplome',l:'Genie Industriel - ENSAM'},{s:'Carriere',l:'Ingenieur Industriel'}]},
+
+  { id:'aerospace-engineer', title:'Ingenieur Aerospatial', cat:'eng', icon:'fa-plane',
+    desc:'Conçoit et developpe des systemes pour l\'aeronautique et l\'espace : avions, satellites, drones.',
+    dims:{tech:.8,analytical:.9,creative:.3,social:.1,leadership:.1,practical:.5,research:.7,business:.1},
+    bac:['SM-A','SM-B','SP'],
+    majors:['Genie Aerospatial - EMA','Aeronautique - Ecoles francaises','Physique Appliquee'],
+    unis:['EMA (Maroc)','ISAE-Supaero (France)','ENSAE','Ecole Polytechnique'],
+    salary:'20 000 - 60 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Mathematiques A'},{s:'Prepa',l:'Classes Preparatoires MPSI/MP'},{s:'Concours',l:'Concours EMA ou ecoles francaises'},{s:'Diplome',l:'Ingenieur Aerospatial'},{s:'Carriere',l:'Ingenieur Aerospatial'}]},
+
+  { id:'renewable-energy', title:'Ingenieur Energie Renouvelable', cat:'eng', icon:'fa-solar-panel',
+    desc:'Conçoit et deploie des systemes d\'energie solaire, eolienne et autres sources d\'energie propre.',
+    dims:{tech:.7,analytical:.7,creative:.3,social:.2,leadership:.2,practical:.8,research:.4,business:.2},
+    bac:['SM-A','SM-B','SP','STE','STM'],
+    majors:['Energie Renouvelable - ENSA','Genie Electrique - FST','Energetique - EHTP'],
+    unis:['ENSA','FST','EHTP','EMI','U. Cadi Ayyad','U. Ibn Zohr'],
+    salary:'12 000 - 38 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Physiques ou Techniques'},{s:'Diplome',l:'Energie Renouvelable - ENSA ou FST'},{s:'Carriere',l:'Ingenieur Energie Renouvelable'}]},
+
+  { id:'automotive-engineer', title:'Ingenieur Automobile', cat:'eng', icon:'fa-car',
+    desc:'Conçoit et ameliore les vehicules et leurs composants : moteur, chassis, systemes electroniques.',
+    dims:{tech:.6,analytical:.7,creative:.3,social:.1,leadership:.2,practical:.9,research:.3,business:.1},
+    bac:['SM-A','SM-B','SP','STM'],
+    majors:['Genie Mecanique - ENSAM','Automobile - Ecoles specialisees','Genie Electrique'],
+    unis:['ENSAM','FST','EMI','Ecoles d\'ingenieurs (France)'],
+    salary:'14 000 - 40 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou STM'},{s:'Diplome',l:'Genie Mecanique - ENSAM'},{s:'Specialisation',l:'Automobile ou Systemes Embarques'},{s:'Carriere',l:'Ingenieur Automobile'}]},
+
+  { id:'telecom-engineer', title:'Ingenieur Telecommunications', cat:'eng', icon:'fa-tower-cell',
+    desc:'Conçoit et deploie les reseaux de telecommunications : 4G/5G, fibre optique, satellites.',
+    dims:{tech:.9,analytical:.8,creative:.2,social:.1,leadership:.2,practical:.5,research:.3,business:.2},
+    bac:['SM-A','SM-B','SP','STE'],
+    majors:['Telecommunications - INPT','Genie Reseaux - ENSA','Electronique - FST'],
+    unis:['INPT','ENSA','FST','EMI','U. Mohammed V','U. Abdelmalek Essaadi'],
+    salary:'14 000 - 42 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou STE'},{s:'Concours',l:'Concours INPT'},{s:'Diplome',l:'Ingenieur en Telecommunications - INPT'},{s:'Carriere',l:'Ingenieur Telecom'}]},
+
+  // --- MEDICAL (6) ---
+  { id:'doctor', title:'Medecin Generaliste', cat:'med', icon:'fa-stethoscope',
+    desc:'Diagnostique et traite les maladies courantes, assure le suivi medical des patients et oriente vers des specialistes.',
+    dims:{tech:.2,analytical:.6,creative:.1,social:.9,leadership:.2,practical:.6,research:.4,business:.0},
+    bac:['SM-A','SM-B','SVT'],
+    majors:['Medecine Generale - Faculte de Medecine'],
+    unis:['Fac. Medecine Rabat','Fac. Medecine Casablanca','Fac. Medecine Fes','Fac. Medecine Marrakech','Fac. Medecine Oujda','U. de Montreal'],
+    salary:'15 000 - 50 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences SVT ou Sciences Mathematiques'},{s:'Concours',l:'Concours d\'acces Faculte de Medecine'},{s:'Formation',l:'6 ans de Medecine Generale + Stage'},{s:'Carriere',l:'Medecin Generaliste ou Specialiste'}]},
+
+  { id:'pharmacist', title:'Pharmacien', cat:'med', icon:'fa-prescription-bottle-medical',
+    desc:'Prepare et dispense les medicaments, conseille les patients et assure la veille pharmaceutique.',
+    dims:{tech:.2,analytical:.7,creative:.1,social:.6,leadership:.2,practical:.5,research:.5,business:.2},
+    bac:['SM-A','SM-B','SVT'],
+    majors:['Pharmacie - Faculte de Pharmacie'],
+    unis:['Fac. Pharmacie Rabat','Fac. Pharmacie Casablanca','Fac. Pharmacie Fes'],
+    salary:'10 000 - 40 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences SVT ou Sciences Mathematiques'},{s:'Concours',l:'Concours d\'acces Faculte de Pharmacie'},{s:'Formation',l:'5 ans de Pharmacie'},{s:'Carriere',l:'Pharmacien d\'officine ou industriel'}]},
+
+  { id:'dentist', title:'Dentiste', cat:'med', icon:'fa-tooth',
+    desc:'Diagnostique et traite les pathologies dentaires, realise des protheses et assure la prevention bucco-dentaire.',
+    dims:{tech:.3,analytical:.5,creative:.3,social:.6,leadership:.1,practical:.8,research:.2,business:.3},
+    bac:['SM-A','SM-B','SVT'],
+    majors:['Odontologie - Faculte de Medecine Dentaire'],
+    unis:['Fac. Medecine Dentaire Rabat','Fac. Medecine Dentaire Casablanca'],
+    salary:'15 000 - 60 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences SVT ou Sciences Mathematiques'},{s:'Concours',l:'Concours d\'acces Odontologie'},{s:'Formation',l:'5 ans d\'Odontologie'},{s:'Carriere',l:'Dentiste'}]},
+
+  { id:'biomedical-engineer', title:'Ingenieur Biomedical', cat:'med', icon:'fa-heart-pulse',
+    desc:'Conçoit des equipements et dispositifs medicaux en combinant ingenierie et sciences de la sante.',
+    dims:{tech:.7,analytical:.7,creative:.3,social:.3,leadership:.1,practical:.6,research:.6,business:.1},
+    bac:['SM-A','SM-B','SP','SVT'],
+    majors:['Genie Biomedical - ENSA','Biotechnologie - FST','Sciences Biomedicales'],
+    unis:['ENSA','FST','Fac. Medecine','U. Mohammed V','U. Hassan II'],
+    salary:'14 000 - 40 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences SVT ou Physiques'},{s:'Diplome',l:'Genie Biomedical - ENSA ou FST'},{s:'Carriere',l:'Ingenieur Biomedical'}]},
+
+  { id:'nurse', title:'Infirmier(e)', cat:'med', icon:'fa-user-nurse',
+    desc:'Assure les soins infirmiers, surveille l\'etat de sante des patients et assiste le corps medical.',
+    dims:{tech:.2,analytical:.3,creative:.1,social:.9,leadership:.2,practical:.8,research:.1,business:.0},
+    bac:['SM-A','SM-B','SVT','SP','SE','LIT'],
+    majors:['Soins Infirmiers - Institut de Formation aux Carrieres de Sante'],
+    unis:['IFCS Rabat','IFCS Casablanca','IFCS Fes','IFCS Marrakech','IFCS Agadir'],
+    salary:'5 000 - 12 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Toute filiere'},{s:'Concours',l:'Concours IFCS'},{s:'Formation',l:'3 ans de formation en soins infirmiers'},{s:'Carriere',l:'Infirmier(e)'}]},
+
+  { id:'veterinary', title:'Veterinaire', cat:'med', icon:'fa-paw',
+    desc:'Diagnostique et traite les maladies animales, assure la sante publique et la securite alimentaire.',
+    dims:{tech:.2,analytical:.5,creative:.1,social:.5,leadership:.1,practical:.7,research:.4,business:.2},
+    bac:['SM-A','SM-B','SVT'],
+    majors:['Medecine Veterinaire - Institut Agronomique et Veterinaire'],
+    unis:['IAV Hassan II (Rabat)','ENVT (Alger)','Ecoles veterinaire (France)'],
+    salary:'10 000 - 35 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences SVT preferable'},{s:'Concours',l:'Concours IAV Hassan II'},{s:'Formation',l:'5 ans de Medecine Veterinaire'},{s:'Carriere',l:'Veterinaire'}]},
+
+  // --- BUSINESS (8) ---
+  { id:'marketing-manager', title:'Directeur Marketing', cat:'biz', icon:'fa-bullhorn',
+    desc:'Elabore et execute la strategie marketing d\'une entreprise pour accroitre sa notoriete et ses ventes.',
+    dims:{tech:.3,analytical:.4,creative:.7,social:.6,leadership:.5,practical:.3,research:.1,business:.8},
+    bac:['SE','SM-A','SM-B','LIT','SVT'],
+    majors:['Marketing - ENCG','Gestion Marketing - ISCAE','Commerce - ESC','Marketing Digital'],
+    unis:['ISCAE','ENCG','U. Hassan II','Ecoles de Commerce (France)','U. de Montreal'],
+    salary:'12 000 - 40 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Lettres'},{s:'Diplome',l:'Gestion Marketing - ISCAE ou ENCG'},{s:'Experience',l:'Postes juniors en agence ou entreprise'},{s:'Carriere',l:'Directeur Marketing'}]},
+
+  { id:'financial-analyst', title:'Analyste Financier', cat:'biz', icon:'fa-magnifying-glass-chart',
+    desc:'Analyse les performances financieres des entreprises et des marches pour guider les decisions d\'investissement.',
+    dims:{tech:.3,analytical:.9,creative:.1,social:.1,leadership:.2,practical:.2,research:.3,business:.9},
+    bac:['SE','SM-A','SM-B'],
+    majors:['Finance - ISCAE','Gestion Financiere - ENCG','Mathematiques Financieres','CFA'],
+    unis:['ISCAE','ENCG','U. Mohammed V','U. Hassan II','Sciences Po','U. de Montreal'],
+    salary:'15 000 - 50 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Mathematiques'},{s:'Diplome',l:'Finance - ISCAE ou ENCG'},{s:'Certification',l:'CFA (Chartered Financial Analyst)'},{s:'Carriere',l:'Analyste Financier'}]},
+
+  { id:'entrepreneur', title:'Entrepreneur', cat:'biz', icon:'fa-rocket',
+    desc:'Cree, lance et developpe sa propre entreprise en identifiant des opportunites sur le marche.',
+    dims:{tech:.4,analytical:.4,creative:.7,social:.5,leadership:.9,practical:.6,research:.1,business:.9},
+    bac:['SE','SM-A','SM-B','SP','SVT','STM','STE','LIT'],
+    majors:['Entrepreneuriat - ENCG','Gestion - ISCAE','Ingenierie + Management','Tout domaine'],
+    unis:['ISCAE','ENCG','ENSA','Incubateurs marocains','Station F (France)'],
+    salary:'Variable (0 - illimite)', demand:'N/A',
+    path:[{s:'Bac',l:'Toute filiere'},{s:'Formation',l:'Gestion, Technologie ou domaine specialise'},{s:'Lancement',l:'Creation de startup avec incubateur'},{s:'Croissance',l:'Levee de fonds et developpement'},{s:'Carriere',l:'Entrepreneur / PDG'}]},
+
+  { id:'supply-chain', title:'Responsable Supply Chain', cat:'biz', icon:'fa-truck-fast',
+    desc:'Organise et optimise l\'ensemble de la chaine d\'approvisionnement, de la production a la livraison.',
+    dims:{tech:.4,analytical:.6,creative:.1,social:.3,leadership:.4,practical:.7,research:.1,business:.8},
+    bac:['SE','SM-A','SM-B','SP','STM'],
+    majors:['Logistique - ENCG','Supply Chain - EST','Gestion Industrielle - ISCAE'],
+    unis:['ENCG','EST','ISCAE','U. Hassan II','U. Tanger'],
+    salary:'12 000 - 38 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Scientifiques'},{s:'Diplome',l:'Logistique ou Gestion - ENCG/EST'},{s:'Carriere',l:'Responsable Supply Chain'}]},
+
+  { id:'hr-manager', title:'Directeur des Ressources Humaines', cat:'biz', icon:'fa-people-group',
+    desc:'Gere les talents, le recrutement, la formation et le bien-etre des employes d\'une organisation.',
+    dims:{tech:.1,analytical:.3,creative:.2,social:.9,leadership:.7,practical:.3,research:.1,business:.5},
+    bac:['SE','LIT','SVT','SM-A','SM-B'],
+    majors:['Gestion RH - ENCG','Ressources Humaines - ISCAE','Droit du Travail - Faculte de Droit'],
+    unis:['ISCAE','ENCG','U. Mohammed V','U. Hassan II'],
+    salary:'10 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Lettres'},{s:'Diplome',l:'Gestion RH - ISCAE ou ENCG'},{s:'Carriere',l:'Directeur RH'}]},
+
+  { id:'consultant', title:'Consultant en Strategie', cat:'biz', icon:'fa-lightbulb',
+    desc:'Conseille les entreprises sur leur strategie, leur organisation et leur transformation pour ameliorer leur performance.',
+    dims:{tech:.2,analytical:.8,creative:.4,social:.5,leadership:.6,practical:.3,research:.3,business:.9},
+    bac:['SE','SM-A','SM-B','LIT'],
+    majors:['Grande Ecole de Commerce','Strategy - Sciences Po','Gestion - ISCAE',' Ingenieur + MBA'],
+    unis:['ISCAE','Sciences Po','HEC Paris','ENCG','McGill Desautels'],
+    salary:'20 000 - 70 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Mathematiques'},{s:'Prepa',l:'Classes Preparatoires ECS ou Scientifiques'},{s:'Grande Ecole',l:'HEC, ESSEC, ISCAE ou equivalent'},{s:'Carriere',l:'Consultant en Strategie'}]},
+
+  { id:'accountant', title:'Expert-Comptable', cat:'biz', icon:'fa-calculator',
+    desc:'Gere la comptabilite, les bilans et la fiscalite des entreprises et assure la conformite reglementaire.',
+    dims:{tech:.2,analytical:.8,creative:.0,social:.2,leadership:.2,practical:.5,research:.1,business:.9},
+    bac:['SE','SM-A','SM-B'],
+    majors:['Comptabilite - ENCG','Gestion Comptable - EST','Droit - Faculte de Droit','DEC'],
+    unis:['ENCG','EST','ISCAE','U. Hassan II','U. Mohammed V'],
+    salary:'10 000 - 35 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques'},{s:'Diplome',l:'Comptabilite - ENCG ou EST'},{s:'Formation',l:'Preparation du DEC (Diplome d\'Expertise Comptable)'},{s:'Carriere',l:'Expert-Comptable'}]},
+
+  { id:'banker', title:'Banquier / Gestionnaire de Patrimoine', cat:'biz', icon:'fa-landmark',
+    desc:'Conseille les clients en matiere de placements, de credits et de gestion de patrimoine financier.',
+    dims:{tech:.2,analytical:.6,creative:.1,social:.6,leadership:.3,practical:.2,research:.2,business:.9},
+    bac:['SE','SM-A','SM-B'],
+    majors:['Banque et Finance - ISCAE','Gestion Financiere - ENCG','Economie Monetaire'],
+    unis:['ISCAE','ENCG','U. Mohammed V','U. Hassan II','Sciences Po'],
+    salary:'12 000 - 45 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Mathematiques'},{s:'Diplome',l:'Banque et Finance - ISCAE ou ENCG'},{s:'Carriere',l:'Gestionnaire de Patrimoine'}]},
+
+  // --- SCIENCES (5) ---
+  { id:'research-scientist', title:'Chercheur Scientifique', cat:'sci', icon:'fa-microscope',
+    desc:'Mene des recherches fondamentales ou appliquees pour faire avancer les connaissances dans un domaine scientifique.',
+    dims:{tech:.5,analytical:.9,creative:.4,social:.2,leadership:.1,practical:.3,research:.95,business:.0},
+    bac:['SM-A','SM-B','SP','SVT'],
+    majors:['Doctorat en Sciences','Master Recherche - FST','Sciences Fondamentales'],
+    unis:['FST','Fac. Sciences','U. Mohammed V','U. Hassan II','CNRS (France)','McGill'],
+    salary:'10 000 - 30 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Mathematiques, Physiques ou SVT'},{s:'Licence/Master',l:'Sciences - FST ou Faculte des Sciences'},{s:'Doctorat',l:'These de 3-4 ans en laboratoire'},{s:'Carriere',l:'Chercheur Scientifique'}]},
+
+  { id:'biologist', title:'Biologiste', cat:'sci', icon:'fa-dna',
+    desc:'Etudie les etres vivants, leur fonctionnement, leur evolution et leur interaction avec l\'environnement.',
+    dims:{tech:.3,analytical:.7,creative:.2,social:.2,leadership:.1,practical:.5,research:.9,business:.0},
+    bac:['SVT','SM-A','SM-B'],
+    majors:['Biologie - FST','Biotechnologie - Faculte des Sciences','Ecologie'],
+    unis:['FST','Fac. Sciences','U. Cadi Ayyad','U. Ibn Zohr','U. Hassan II'],
+    salary:'8 000 - 25 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences SVT'},{s:'Licence',l:'Biologie - FST ou Faculte des Sciences'},{s:'Master/Doctorat',l:'Specialisation en Biologie'},{s:'Carriere',l:'Biologiste'}]},
+
+  { id:'chemist', title:'Chimiste', cat:'sci', icon:'fa-flask-vial',
+    desc:'Etudie la composition, la structure et les reactions de la matiere pour developper de nouveaux produits.',
+    dims:{tech:.4,analytical:.8,creative:.2,social:.1,leadership:.1,practical:.6,research:.9,business:.1},
+    bac:['SM-A','SM-B','SP','SVT'],
+    majors:['Chimie - FST','Genie Chimique - ENSA','Chimie Analytique'],
+    unis:['FST','ENSA','Fac. Sciences','U. Mohammed V','U. Hassan II'],
+    salary:'8 000 - 25 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Physiques ou SVT'},{s:'Licence',l:'Chimie - FST ou Faculte des Sciences'},{s:'Master/Doctorat',l:'Specialisation en Chimie'},{s:'Carriere',l:'Chimiste'}]},
+
+  { id:'physicist', title:'Physicien', cat:'sci', icon:'fa-atom',
+    desc:'Etudie les lois fondamentales de la nature : matiere, energie, forces et structure de l\'univers.',
+    dims:{tech:.5,analytical:.95,creative:.3,social:.1,leadership:.1,practical:.3,research:.95,business:.0},
+    bac:['SM-A','SM-B','SP'],
+    majors:['Physique - FST','Physique Theorique','Physique Appliquee'],
+    unis:['FST','Fac. Sciences','U. Mohammed V','U. Cadi Ayyad','Ecole Polytechnique','U. Paris-Saclay'],
+    salary:'8 000 - 25 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Mathematiques ou Physiques'},{s:'Licence/Master',l:'Physique - FST'},{s:'Doctorat',l:'These en Physique'},{s:'Carriere',l:'Physicien'}]},
+
+  { id:'env-scientist', title:'Scientifique Environnemental', cat:'sci', icon:'fa-leaf',
+    desc:'Etudie l\'environnement, les ecosystemes et le changement climatique pour proposer des solutions durables.',
+    dims:{tech:.3,analytical:.6,creative:.2,social:.4,leadership:.2,practical:.6,research:.8,business:.1},
+    bac:['SVT','SM-A','SM-B','SP'],
+    majors:['Sciences Environnementales - FST','Ecologie - Faculte des Sciences','Developpement Durable'],
+    unis:['FST','Fac. Sciences','U. Cadi Ayyad','U. Ibn Zohr','U. Abdelmalek Essaadi'],
+    salary:'8 000 - 22 000 MAD', demand:'Croissante',
+    path:[{s:'Bac',l:'Sciences SVT ou Physiques'},{s:'Licence',l:'Sciences Environnementales - FST'},{s:'Master',l:'Developpement Durable ou Ecologie'},{s:'Carriere',l:'Scientifique Environnemental'}]},
+
+  // --- CREATIF (5) ---
+  { id:'architect', title:'Architecte', cat:'cre', icon:'fa-drafting-compass',
+    desc:'Conçoit des batiments et des espaces urbains en alliant esthetique, fonctionnalite et reglementation.',
+    dims:{tech:.3,analytical:.5,creative:.9,social:.3,leadership:.3,practical:.7,research:.2,business:.2},
+    bac:['SM-A','SM-B','SP','STM','LIT'],
+    majors:['Architecture - Ecole d\'Architecture','Genie Civil - EHTP'],
+    unis:['Ecole d\'Architecture Rabat','Ecole d\'Architecture Casablanca','EHTP','Ecoles d\'Architecture (France)'],
+    salary:'10 000 - 40 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Toute filiere (Scientifique recommande)'},{s:'Concours',l:'Concours Ecole d\'Architecture'},{s:'Formation',l:'6 ans d\'Architecture'},{s:'Carriere',l:'Architecte'}]},
+
+  { id:'graphic-designer', title:'Designer Graphique', cat:'cre', icon:'fa-bezier-curve',
+        desc:'Cree des identites visuelles, des logos, des supports de communication et des mises en page pour les marques.',
+    dims:{tech:.4,analytical:.2,creative:.95,social:.2,leadership:.1,practical:.5,research:.1,business:.3},
+    bac:['SM-A','SM-B','SVT','SE','LIT'],
+    majors:['Design Graphique - Ecoles d\'Art','Communication Visuelle - EST','Design Numerique'],
+    unis:['EST','Ecoles d\'Art (Maroc)','Ecoles de Design (France)','U. Hassan II'],
+    salary:'7 000 - 25 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Toute filiere'},{s:'Formation',l:'Design Graphique - Ecole d\'Art ou EST'},{s:'Portfolio',l:'Constitution d\'un portfolio'},{s:'Carriere',l:'Designer Graphique'}]},
+
+  { id:'filmmaker', title:'Realisateur / Cinéaste', cat:'cre', icon:'fa-film',
+    desc:'Conçoit et realise des films, des series ou des documentaires en maitrisant l\'ecriture, la mise en scene et la post-production.',
+    dims:{tech:.4,analytical:.2,creative:.95,social:.5,leadership:.5,practical:.5,research:.2,business:.2},
+    bac:['SM-A','SM-B','SVT','SE','LIT'],
+    majors:['Cinema et Audiovisuel - ESAC','Realisation - Ecoles de Cinema','Communication'],
+    unis:['ESAC','Ecoles de Cinema (Maroc)','La Fémis (France)','U. Hassan II'],
+    salary:'Variable (tres large)', demand:'Moderee',
+    path:[{s:'Bac',l:'Toute filiere'},{s:'Formation',l:'Cinema/Audiovisuel - ESAC ou ecole specialisee'},{s:'Projets',l:'Realisation de courts-metrages'},{s:'Carriere',l:'Realisateur'}]},
+
+  { id:'journalist', title:'Journaliste', cat:'cre', icon:'fa-newspaper',
+    desc:'Recherche, redige et publie des articles et reportages sur l\'actualite pour informer le public.',
+    dims:{tech:.2,analytical:.4,creative:.6,social:.8,leadership:.2,practical:.3,research:.5,business:.1},
+    bac:['LIT','SE','SM-A','SM-B','SVT'],
+    majors:['Journalisme - ISIC','Communication - Faculte des Lettres','Sciences Po'],
+    unis:['ISIC','U. Mohammed V','U. Hassan II','Sciences Po (France)','IFM'],
+    salary:'6 000 - 20 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Lettres preferable'},{s:'Formation',l:'Journalisme - ISIC ou Sciences Po'},{s:'Stage',l:'Stages en redaction ou media'},{s:'Carriere',l:'Journaliste'}]},
+
+  { id:'writer', title:'Ecrivain / Auteur', cat:'cre', icon:'fa-feather-pointed',
+    desc:'Redige des oeuvres litteraires : romans, nouvelles, essais, pieces de theatre ou scenarii.',
+    dims:{tech:.0,analytical:.3,creative:.95,social:.2,leadership:.0,practical:.2,research:.5,business:.1},
+    bac:['LIT','SVT','SE','SM-A','SM-B'],
+    majors:['Lettres Modernes - Faculte des Lettres','Litterature Francaise','Creative Writing'],
+    unis:['Fac. Lettres Rabat','Fac. Lettres Fes','Sorbonne (France)','U. Mohammed V'],
+    salary:'Variable', demand:'Faible',
+    path:[{s:'Bac',l:'Lettres preferable'},{s:'Formation',l:'Lettres et Litterature'},{s:'Creation',l:'Ecriture et publication'},{s:'Carriere',l:'Ecrivain / Auteur'}]},
+
+  // --- SOCIAL (6) ---
+  { id:'teacher', title:'Enseignant', cat:'soc', icon:'fa-chalkboard-user',
+    desc:'Transmet des connaissances et accompagne les etudiants dans leur apprentissage et leur developpement personnel.',
+    dims:{tech:.2,analytical:.4,creative:.3,social:.9,leadership:.4,practical:.4,research:.4,business:.0},
+    bac:['SM-A','SM-B','SP','SVT','SE','STM','STE','LIT'],
+    majors:['ENS - Ecole Normale Superieure','Master Enseignement','Didactique'],
+    unis:['ENS Marrakech','ENS Rabat','Ecoles Normales Superieures (France)','Fac. Sciences','Fac. Lettres'],
+    salary:'6 000 - 15 000 MAD', demand:'Tres elevee',
+    path:[{s:'Bac',l:'Toute filiere'},{s:'Licence',l:'Licence dans la discipline choisie'},{s:'Master/CES',l:'Master Enseignement ou CES'},{s:'Concours',l:'Concours de recrutement CRME'},{s:'Carriere',l:'Enseignant'}]},
+
+  { id:'psychologist', title:'Psychologue', cat:'soc', icon:'fa-brain',
+    desc:'Evalue et accompagne les patients en difficulte psychologique grace a des entretiens et des tests.',
+    dims:{tech:.1,analytical:.5,creative:.3,social:.95,leadership:.1,practical:.3,research:.5,business:.0},
+    bac:['SVT','SE','LIT','SM-A','SM-B'],
+    majors:['Psychologie - Faculte des Lettres et Sciences Humaines'],
+    unis:['U. Mohammed V','U. Hassan II','U. Cadi Ayyad','U. Fes'],
+    salary:'6 000 - 18 000 MAD', demand:'Croissante',
+    path:[{s:'Bac',l:'Toute filiere (SVT recommande)'},{s:'Licence',l:'Psychologie - Faculte des Lettres'},{s:'Master',l:'Psychologie Clinique ou Sociale'},{s:'Stage',l:'Stages en milieu clinique'},{s:'Carriere',l:'Psychologue'}]},
+
+  { id:'social-worker', title:'Assistant Social', cat:'soc', icon:'fa-hand-holding-heart',
+    desc:'Accompagne les personnes en difficulte sociale pour les aider a retrouver autonomie et bien-etre.',
+    dims:{tech:.0,analytical:.2,creative:.2,social:.95,leadership:.2,practical:.5,research:.1,business:.0},
+    bac:['SVT','SE','LIT'],
+    majors:['Service Social - Faculte des Lettres','Travail Social - ISTS'],
+    unis:['ISTS Rabat','ISTS Casablanca','U. Mohammed V','U. Hassan II'],
+    salary:'5 000 - 12 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'SVT ou Lettres'},{s:'Formation',l:'Service Social - ISTS'},{s:'Carriere',l:'Assistant Social'}]},
+
+  { id:'lawyer', title:'Avocat', cat:'soc', icon:'fa-scale-balanced',
+    desc:'Conseille et represente ses clients en justice, redige des actes juridiques et defend leurs droits.',
+    dims:{tech:.1,analytical:.7,creative:.3,social:.7,leadership:.3,practical:.4,research:.3,business:.2},
+    bac:['SE','LIT','SM-A','SM-B'],
+    majors:['Droit - Faculte de Droit','Droit des Affaires','Sciences Juridiques'],
+    unis:['Fac. Droit Rabat','Fac. Droit Casablanca','Fac. Droit Fes','Sciences Po','U. Mohammed V'],
+    salary:'8 000 - 40 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Lettres'},{s:'Licence',l:'Droit - Faculte de Droit'},{s:'Master',l:'Droit des Affaires ou Droit Penal'},{s:'Certificat',l:'Certificat d\'aptitude a la profession d\'avocat'},{s:'Carriere',l:'Avocat'}]},
+
+  { id:'political-sci', title:'Politologue / Diplomate', cat:'soc', icon:'fa-globe',
+    desc:'Analyse les phenomenes politiques et les relations internationales pour comprendre et influencer les politiques publiques.',
+    dims:{tech:.1,analytical:.6,creative:.2,social:.6,leadership:.4,practical:.1,research:.7,business:.1},
+    bac:['SE','LIT','SM-A','SM-B'],
+    majors:['Sciences Politiques - Sciences Po','Relations Internationales','Droit International'],
+    unis:['Sciences Po Rabat','U. Mohammed V','Sciences Po Paris','U. Hassan II'],
+    salary:'10 000 - 35 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences Economiques ou Lettres'},{s:'Diplome',l:'Sciences Politiques - Sciences Po'},{s:'Carriere',l:'Politologue / Diplomate / Fonctionnaire'}]},
+
+  { id:'sociologist', title:'Sociologue', cat:'soc', icon:'fa-users-viewfinder',
+    desc:'Etudie les comportements humains en societe, les structures sociales et les phenomenes culturels.',
+    dims:{tech:.1,analytical:.6,creative:.2,social:.6,leadership:.1,practical:.1,research:.9,business:.0},
+    bac:['SE','LIT','SVT'],
+    majors:['Sociologie - Faculte des Lettres','Etudes Sociales'],
+    unis:['U. Mohammed V','U. Hassan II','U. Cadi Ayyad','EHESS (France)'],
+    salary:'6 000 - 18 000 MAD', demand:'Faible',
+    path:[{s:'Bac',l:'Sciences Economiques ou Lettres'},{s:'Licence',l:'Sociologie - Faculte des Lettres'},{s:'Doctorat',l:'These en Sociologie'},{s:'Carriere',l:'Sociologue'}]},
+
+  // --- AGRICULTURE (3) ---
+  { id:'agronomist', title:'Ingenieur Agronome', cat:'agr', icon:'fa-seedling',
+    desc:'Conçoit et optimise les systemes de production agricole pour ameliorer les rendements tout en preservant l\'environnement.',
+    dims:{tech:.3,analytical:.5,creative:.2,social:.2,leadership:.2,practical:.7,research:.5,business:.2},
+    bac:['SVT','SM-A','SM-B','SP'],
+    majors:['Agronomie - IAV Hassan II','Sciences Agronomiques - ENA','Agroalimentaire'],
+    unis:['IAV Hassan II','ENA Meknes','U. Cadi Ayyad','U. Ibn Zohr'],
+    salary:'10 000 - 30 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences SVT preferable'},{s:'Concours',l:'Concours IAV Hassan II'},{s:'Formation',l:'5 ans d\'Agronomie'},{s:'Carriere',l:'Ingenieur Agronome'}]},
+
+  { id:'food-engineer', title:'Ingenieur Agroalimentaire', cat:'agr', icon:'fa-wheat-awn',
+    desc:'Conçoit et controle les processus de transformation des produits agricoles en produits alimentaires.',
+    dims:{tech:.5,analytical:.6,creative:.2,social:.1,leadership:.2,practical:.7,research:.4,business:.3},
+    bac:['SVT','SM-A','SM-B','SP'],
+    majors:['Agroalimentaire - IAV Hassan II','Genie Alimentaire - ENSA','Biotechnologie'],
+    unis:['IAV Hassan II','ENSA','U. Cadi Ayyad','U. Ibn Zohr'],
+    salary:'10 000 - 28 000 MAD', demand:'Elevee',
+    path:[{s:'Bac',l:'Sciences SVT ou Physiques'},{s:'Diplome',l:'Agroalimentaire - IAV ou ENSA'},{s:'Carriere',l:'Ingenieur Agroalimentaire'}]},
+
+  { id:'forestry-engineer', title:'Ingenieur des Eaux et Forets', cat:'agr', icon:'fa-tree',
+    desc:'Gere et protege les ressources forestieres et hydriques du pays pour un developpement durable.',
+    dims:{tech:.3,analytical:.4,creative:.1,social:.2,leadership:.3,practical:.7,research:.4,business:.1},
+    bac:['SVT','SM-A','SM-B'],
+    majors:['Eaux et Forets - ENFI','Sciences Forestieres','Environnement'],
+    unis:['ENFI Sale','IAV Hassan II','U. Cadi Ayyad','U. Ibn Zohr'],
+    salary:'8 000 - 22 000 MAD', demand:'Moderee',
+    path:[{s:'Bac',l:'Sciences SVT'},{s:'Concours',l:'Concours ENFI'},{s:'Formation',l:'Ingenieur des Eaux et Forets'},{s:'Carriere',l:'Ingenieur des Eaux et Forets'}]}
+];
+
+/* ================================================================
+   DATA : 30 UNIVERSITES ET ECOLES
+   ================================================================ */
+const UNIVERSITIES = [
+  // --- MAROC : UNIVERSITES ---
+  { id:'um5', name:'Universite Mohammed V', country:'Maroc', city:'Rabat', specs:['Droit','Sciences','Lettres','Economie','Medecine'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.um5.ac.ma' },
+  { id:'uh2', name:'Universite Hassan II', country:'Maroc', city:'Casablanca', specs:['Sciences','Droit','Economie','Lettres','Medecine'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.uh2.ac.ma' },
+  { id:'uca', name:'Universite Cadi Ayyad', country:'Maroc', city:'Marrakech', specs:['Sciences','Droit','Lettres','Economie','Environnement'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.uca.ma' },
+  { id:'uae', name:'Universite Abdelmalek Essaadi', country:'Maroc', city:'Tanger', specs:['Sciences','Droit','Economie','Lettres','Technologie'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.uae.ma' },
+  { id:'uiz', name:'Universite Ibn Zohr', country:'Maroc', city:'Agadir', specs:['Sciences','Droit','Economie','Lettres','Agronomie'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.uiz.ac.ma' },
+  { id:'umi', name:'Universite Moulay Ismail', country:'Maroc', city:'Meknes', specs:['Sciences','Droit','Economie','Lettres','Agronomie'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.umi.ac.ma' },
+
+  // --- MAROC : GRANDES ECOLES D'INGENIEURS ---
+  { id:'emi', name:'Ecole Mohammadia d\'Ingenieurs (EMI)', country:'Maroc', city:'Rabat', specs:['Genie Informatique','Genie Electrique','Genie Civil','Genie Industriel','Genie Mecanique'], bac:['SM-A','SM-B','SP'], lang:'Francais', tuition:'Gratuite + internat', deadline:'Mars (concours CPGE)', url:'www.emi.ac.ma' },
+  { id:'ensias', name:'ENSIAS', country:'Maroc', city:'Rabat', specs:['Informatique','Genie Logiciel','Data Science','IA','Systemes d\'Information'], bac:['SM-A','SM-B','SP'], lang:'Francais', tuition:'Gratuite', deadline:'Mars (concours CPGE)', url:'www.ensias.ma' },
+  { id:'inpt', name:'Institut National des Postes et Telecommunications', country:'Maroc', city:'Rabat', specs:['Telecommunications','Informatique','Reseaux','Securite Informatique'], bac:['SM-A','SM-B','SP'], lang:'Francais', tuition:'Gratuite', deadline:'Mars (concours CPGE)', url:'www.inpt.ma' },
+  { id:'ensam', name:'Ecole Nationale Superieure d\'Arts et Metiers (ENSAM)', country:'Maroc', city:'Meknes', specs:['Genie Mecanique','Genie Industriel','Genie Electrique','CPPM'], bac:['SM-A','SM-B','SP','STM'], lang:'Francais', tuition:'Gratuite', deadline:'Mars-Juillet (concours)', url:'www.ensam.umi.ac.ma' },
+  { id:'ehtp', name:'Ecole Hassania des Travaux Publics (EHTP)', country:'Maroc', city:'Casablanca', specs:['Genie Civil','Genie Electrique','Genie Informatique','Logistique'], bac:['SM-A','SM-B','SP'], lang:'Francais', tuition:'Gratuite', deadline:'Mars (concours CPGE)', url:'www.ehtp.ma' },
+  { id:'iscae', name:'ISCAE', country:'Maroc', city:'Casablanca', specs:['Gestion','Commerce','Finance','Marketing','Audit'], bac:['SE','SM-A','SM-B'], lang:'Francais', tuition:'Environ 45 000 MAD/an', deadline:'Mars-Mai', url:'www.iscae.ma' },
+
+  // --- MAROC : ECOLES NATIONALES ---
+  { id:'encg', name:'ENCG', country:'Maroc', city:'Plusieurs villes', specs:['Commerce','Gestion','Marketing','Finance','RH'], bac:['SE','SM-A','SM-B','LIT'], lang:'Francais', tuition:'Environ 25 000 MAD/an', deadline:'Mars-Mai', url:'www.encg.ma' },
+  { id:'ensa', name:'ENSA', country:'Maroc', city:'Plusieurs villes', specs:['Genie Informatique','Genie Industriel','Genie Reseaux','Energie Renouvelable','Biomedical'], bac:['SM-A','SM-B','SP','STM','STE'], lang:'Francais', tuition:'Gratuite', deadline:'Mars-Juillet', url:'www.ensa.ac.ma' },
+  { id:'fst', name:'FST', country:'Maroc', city:'Plusieurs villes', specs:['Informatique','Physique','Chimie','Mathematiques','Biologie','Geologie'], bac:['SM-A','SM-B','SP','SVT'], lang:'Francais', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.fst.ac.ma' },
+  { id:'est', name:'EST', country:'Maroc', city:'Plusieurs villes', specs:['Informatique','Gestion','Commerce','Techniques de Communication','Logistique'], bac:['SM-A','SM-B','SP','SVT','SE','STM','STE','LIT'], lang:'Francais', tuition:'Gratuite (publique)', deadline:'Juin-Juillet', url:'www.est.ac.ma' },
+  { id:'ofppt', name:'OFPPT', country:'Maroc', city:'Plusieurs villes', specs:['Informatique','Commerce','Gestion','Techniques industrielles','Metiers manuels','Tourisme'], bac:['SM-A','SM-B','SP','SVT','SE','STM','STE','LIT'], lang:'Francais / Arabe', tuition:'Gratuite ou symbolique', deadline:'Juillet-Septembre', url:'www.ofppt.ma' },
+  { id:'iav', name:'IAV Hassan II', country:'Maroc', city:'Rabat', specs:['Agronomie','Medecine Veterinaire','Agroalimentaire','Horticulture','Eaux et Forets'], bac:['SVT','SM-A','SM-B'], lang:'Francais', tuition:'Gratuite', deadline:'Mars (concours)', url:'www.iav.ac.ma' },
+  { id:'enfi', name:'ENFI', country:'Maroc', city:'Sale', specs:['Eaux et Forets','Environnement','Gestion des Ressources Naturelles'], bac:['SVT','SM-A','SM-B'], lang:'Francais', tuition:'Gratuite', deadline:'Mars (concours)', url:'www.enfi.ac.ma' },
+  { id:'esac', name:'ESAC', country:'Maroc', city:'Rabat', specs:['Cinema','Audiovisuel','Theatre','Arts du Spectacle'], bac:['SM-A','SM-B','SVT','SE','LIT'], lang:'Francais', tuition:'Environ 20 000 MAD/an', deadline:'Mai-Juin', url:'www.esac.ma' },
+
+  // --- FRANCE ---
+  { id:'upsaclay', name:'Universite Paris-Saclay', country:'France', city:'Paris-Saclay', specs:['Informatique','Mathematiques','Physique','Sciences de la Vie','Economie'], bac:['SM-A','SM-B','SP','SVT','SE'], lang:'Francais', tuition:'Environ 170 EUR/an (CVEC)', deadline:'Janvier-Mars (Campus France)', url:'www.universite-paris-saclay.fr' },
+  { id:'polytech', name:'Ecole Polytechnique', country:'France', city:'Palaiseau', specs:['Informatique','Physique','Mathematiques','Ingenierie','Economie'], bac:['SM-A','SM-B'], lang:'Francais', tuition:'Gratuite (militaire) ou 15 000 EUR/an', deadline:'Decembre-Janvier', url:'www.polytechnique.edu' },
+  { id:'scpo', name:'Sciences Po Paris', country:'France', city:'Paris', specs:['Sciences Politiques','Droit','Relations Internationales','Journalisme','Economie'], bac:['SE','LIT','SM-A','SM-B'], lang:'Francais', tuition:'Environ 10 000 EUR/an', deadline:'Janvier', url:'www.sciencespo.fr' },
+  { id:'hec', name:'HEC Paris', country:'France', city:'Jouy-en-Josas', specs:['Commerce','Finance','Management','Marketing','Entrepreneuriat'], bac:['SE','SM-A','SM-B'], lang:'Francais / Anglais', tuition:'Environ 45 000 EUR/an', deadline:'Novembre-Janvier', url:'www.hec.fr' },
+
+  // --- CANADA ---
+  { id:'udem', name:'Universite de Montreal', country:'Canada', city:'Montreal', specs:['Informatique','Medecine','Droit','Economie','Sciences Humaines','Arts'], bac:['SM-A','SM-B','SP','SVT','SE','LIT'], lang:'Francais', tuition:'Environ 20 000 CAD/an', deadline:'Janvier-Mars', url:'www.umontreal.ca' },
+  { id:'mcgill', name:'Universite McGill', country:'Canada', city:'Montreal', specs:['Ingenierie','Medecine','Sciences','Droit','Management'], bac:['SM-A','SM-B','SP','SVT'], lang:'Anglais', tuition:'Environ 50 000 CAD/an', deadline:'Janvier', url:'www.mcgill.ca' },
+  { id:'poly-mtl', name:'Polytechnique Montreal', country:'Canada', city:'Montreal', specs:['Ingenierie Informatique','Genie Mecanique','Genie Electrique','Genie Civil','Aerospatial'], bac:['SM-A','SM-B','SP'], lang:'Francais', tuition:'Environ 20 000 CAD/an', deadline:'Janvier-Mars', url:'www.polymtl.ca' },
+
+  // --- ESPAGNE ---
+  { id:'upm', name:'Universidad Politecnica de Madrid', country:'Espagne', city:'Madrid', specs:['Ingenierie Informatique','Genie Civil','Genie Mecanique','Aeronautique','Telecommunications'], bac:['SM-A','SM-B','SP','STM','STE'], lang:'Espagnol', tuition:'Environ 4 000 EUR/an', deadline:'Mai-Juin', url:'www.upm.es' },
+  { id:'ub', name:'Universitat de Barcelona', country:'Espagne', city:'Barcelone', specs:['Medecine','Droit','Economie','Sciences','Arts','Pharmacie'], bac:['SM-A','SM-B','SVT','SE','LIT'], lang:'Espagnol / Catalan', tuition:'Environ 4 000 EUR/an', deadline:'Mai-Juin', url:'www.ub.edu' },
+
+  // --- ALLEMAGNE ---
+  { id:'tum', name:'TU Munich', country:'Allemagne', city:'Munich', specs:['Informatique','Ingenierie Mecanique','Electronique','Sciences Naturelles'], bac:['SM-A','SM-B','SP','STM','STE'], lang:'Allemand / Anglais', tuition:'Gratuite (frais de dossier ~130 EUR/sem)', deadline:'Janvier-Juillet', url:'www.tum.de' },
+  { id:'hu-berlin', name:'Humboldt-Universitat Berlin', country:'Allemagne', city:'Berlin', specs:['Droit','Economie','Sciences Humaines','Medecine','Sciences Naturelles'], bac:['SM-A','SM-B','SVT','SE','LIT'], lang:'Allemand', tuition:'Gratuite (frais de dossier ~300 EUR/sem)', deadline:'Janvier-Juillet', url:'www.hu-berlin.de' }
+];
+
+/* ================================================================
+   CATEGORIES DE CARRIERES (pour la page Parcours)
+   ================================================================ */
+const CAREER_CATS = [
+  { id:'tech', name:'Technologie', icon:'fa-microchip', color:'var(--primary)' },
+  { id:'eng',  name:'Ingenierie',  icon:'fa-gears',      color:'#0D7377' },
+  { id:'med',  name:'Sante',       icon:'fa-heart-pulse', color:'var(--danger)' },
+  { id:'biz',  name:'Commerce',    icon:'fa-briefcase',   color:'var(--accent)' },
+  { id:'sci',  name:'Sciences',    icon:'fa-flask',       color:'#6C5CE7' },
+  { id:'cre',  name:'Creatif',     icon:'fa-palette',     color:'#E17055' },
+  { id:'soc',  name:'Social',      icon:'fa-users',       color:'#00B894' },
+  { id:'agr',  name:'Agriculture', icon:'fa-seedling',    color:'#55A630' }
+];
+
+/* ================================================================
+   ETAT DE L'APPLICATION
+   ================================================================ */
+let state = {
+  currentPage: 'landing',
+  selectedStream: null,
+  currentQ: 0,
+  answers: new Array(QUESTIONS.length).fill(null),
+  results: null,
+  selectedCareer: null
+};
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function navigateTo(page) {
+  /* Desactiver la page courante */
+  const active = document.querySelector('.page.active');
+  if (active) {
+    active.classList.remove('visible');
+    setTimeout(() => { active.classList.remove('active'); }, 300);
+  }
+  /* Activer la nouvelle page apres un court delai */
+  setTimeout(() => {
+    const target = document.getElementById('page-' + page);
+    if (target) {
+      target.classList.add('active');
+      /* Force le reflow pour declencher l'animation */
+      void target.offsetWidth;
+      target.classList.add('visible');
+    }
+    state.currentPage = page;
+    /* Mettre a jour les liens nav */
+    document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === page);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    /* Declencher les init de page */
+    if (page === 'universities') initUniversitiesPage();
+    if (page === 'career-paths') initCareerPathsPage();
+    if (page === 'results' && state.results) renderResults();
+  }, active ? 300 : 0);
+}
+
+function toggleMobile() {
+  document.getElementById('navMobile').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('navMobile').classList.remove('open');
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ================================================================
+   SELECTION FILIERE BAC
+   ================================================================ */
+function renderStreams() {
+  const grid = document.getElementById('streamGrid');
+  grid.innerHTML = BAC_STREAMS.map(s => `
+    <div class="stream-card" data-stream="${s.id}" onclick="selectStream('${s.id}')" tabindex="0" role="button" aria-label="${s.name}">
+      <div class="stream-icon"><i class="fas ${s.icon}"></i></div>
+      <h4>${s.name}</h4>
+      <p>${s.desc}</p>
+    </div>
+  `).join('');
+}
+
+function selectStream(id) {
+  state.selectedStream = id;
+  document.querySelectorAll('.stream-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.stream === id);
+  });
+  const btn = document.getElementById('btnStartTest');
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'auto';
+}
+
+/* ================================================================
+   TEST : NAVIGATION ENTRE QUESTIONS
+   ================================================================ */
+function startTest() {
+  if (!state.selectedStream) { showToast('Veuillez selectionner votre filiere Bac'); return; }
+  state.currentQ = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  navigateTo('test');
+}
+
+function renderQuestion() {
+  const idx = state.currentQ;
+  const q = QUESTIONS[idx];
+  const letters = ['A','B','C','D'];
+  const pct = Math.round(((idx) / QUESTIONS.length) * 100);
+
+  document.getElementById('qNum').textContent = idx + 1;
+  document.getElementById('qPercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  document.getElementById('questionArea').innerHTML = `
+    <div class="question-card">
+      <h2>${q.q}</h2>
+      <div class="options-list">
+        ${q.opts.map((o, i) => `
+          <button class="option-btn ${state.answers[idx] === i ? 'selected' : ''}"
+                  onclick="selectAnswer(${i})" aria-label="Option ${letters[i]}">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${o.t}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btnPrev').style.visibility = idx > 0 ? 'visible' : 'hidden';
+  document.getElementById('btnNext').style.visibility = state.answers[idx] !== null ? 'visible' : 'hidden';
+
+  /* Texte du bouton Suivant */
+  const nextBtn = document.getElementById('btnNext');
+  if (idx === QUESTIONS.length - 1) {
+    nextBtn.innerHTML = 'Voir mes resultats <i class="fas fa-check"></i>';
+  } else {
+    nextBtn.innerHTML = 'Suivant <i class="fas fa-arrow-right"></i>';
+  }
+}
+
+function selectAnswer(optIdx) {
+  state.answers[state.currentQ] = optIdx;
+  renderQuestion();
+  /* Auto-avance apres selection (delai court) */
+  if (state.currentQ < QUESTIONS.length - 1) {
+    setTimeout(() => nextQuestion(), 350);
+  }
+}
+
+function nextQuestion() {
+  if (state.answers[state.currentQ] === null) return;
+  if (state.currentQ === QUESTIONS.length - 1) {
+    /* Terminer le test */
+    runProcessing();
+    return;
+  }
+  state.currentQ++;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) {
+    state.currentQ--;
+    renderQuestion();
+  }
+}
+
+function resetTest() {
+  state.selectedStream = null;
+  state.currentQ = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  state.results = null;
+  renderStreams();
+  const btn = document.getElementById('btnStartTest');
+  btn.style.opacity = '0.5';
+  btn.style.pointerEvents = 'none';
+}
+
+/* ================================================================
+   ALGORITHME DE MATCHING
+   ================================================================ */
+function calculateResults() {
+  /* 1. Calculer le profil dimensionnel */
+  const dimScores = {};
+  DIMS.forEach(d => { dimScores[d.key] = 0; });
+
+  state.answers.forEach((ansIdx, qIdx) => {
+    if (ansIdx === null) return;
+    const scores = QUESTIONS[qIdx].opts[ansIdx].s;
+    Object.entries(scores).forEach(([dim, val]) => {
+      dimScores[dim] = (dimScores[dim] || 0) + val;
+    });
+  });
+
+  /* Normaliser les scores (0-100) */
+  const maxPossible = QUESTIONS.length * 3;
+  const dimNorm = {};
+  DIMS.forEach(d => {
+    dimNorm[d.key] = Math.round((dimScores[d.key] / maxPossible) * 100);
+  });
+
+  /* 2. Calculer le score de correspondance pour chaque carriere */
+  const scored = CAREERS.map(career => {
+    /* Score de similarite cosinus entre profil utilisateur et profil carriere */
+    let dotProduct = 0, normUser = 0, normCareer = 0;
+    DIMS.forEach(d => {
+      const uVal = dimNorm[d.key] || 0;
+      const cVal = (career.dims[d.key] || 0) * 100; // convertir 0-1 en 0-100
+      dotProduct += uVal * cVal;
+      normUser += uVal * uVal;
+      normCareer += cVal * cVal;
+    });
+    normUser = Math.sqrt(Math.max(normUser, 0.001));
+    normCareer = Math.sqrt(Math.max(normCareer, 0.001));
+    let similarity = dotProduct / (normUser * normCareer);
+    similarity = Math.max(0, Math.min(1, similarity));
+
+    /* Bonus pour la filiere Bac */
+    const bacMatch = career.bac.includes(state.selectedStream) ? 1.0 : 0.3;
+
+    /* Score final : 70% similarite + 30% compatibilite Bac */
+    let finalScore = (similarity * 0.7 + bacMatch * 0.3) * 100;
+    finalScore = Math.round(Math.min(99, Math.max(5, finalScore)));
+
+    return {
+      ...career,
+      matchScore: finalScore,
+      bacCompatible: career.bac.includes(state.selectedStream)
+    };
+  });
+
+  /* Trier par score decroissant */
+  scored.sort((a, b) => b.matchScore - a.matchScore);
+
+  return {
+    dimensions: dimNorm,
+    topCareers: scored.slice(0, 5),
+    allCareers: scored
+  };
+}
+
+/* ================================================================
+   ANIMATION DE PROCESSING
+   ================================================================ */
+function runProcessing() {
+  navigateTo('processing');
+
+  const steps = document.querySelectorAll('.processing-step');
+  const text = document.getElementById('processingText');
+  const msgs = [
+    'Preparation de l\'analyse...',
+    'Analyse de vos reponses en cours...',
+    'Evaluation de votre profil dimensionnel...',
+    'Calcul des correspondances avec 53 carrieres...',
+    'Preparation de vos resultats personnalises...'
+  ];
+
+  let step = 0;
+  const interval = setInterval(() => {
+    if (step > 0) {
+      steps[step - 1].classList.remove('active');
+      steps[step - 1].classList.add('done');
+      steps[step - 1].querySelector('i').className = 'fas fa-check-circle';
+    }
+    if (step < steps.length) {
+      steps[step].classList.add('active');
+      steps[step].querySelector('i').className = 'fas fa-circle-notch fa-spin';
+      text.textContent = msgs[step];
+      step++;
+    } else {
+      clearInterval(interval);
+      /* Calculer et afficher les resultats */
+      state.results = calculateResults();
+      setTimeout(() => navigateTo('results'), 400);
+    }
+  }, 700);
+}
+
+/* ================================================================
+   AFFICHAGE DES RESULTATS
+   ================================================================ */
+function renderResults() {
+  if (!state.results) return;
+  const r = state.results;
+  const streamName = BAC_STREAMS.find(s => s.id === state.selectedStream)?.name || '';
+
+  /* En-tete */
+  document.getElementById('resultsHeader').innerHTML = `
+    <h1>Vos resultats personnalises</h1>
+    <p>Filiere Bac : <strong>${streamName}</strong> — Voici vos 5 carrieres recommandees</p>
+  `;
+
+  /* Dimension radar */
+  document.getElementById('dimensionRadar').innerHTML = DIMS.map(d => `
+    <div class="dim-item">
+      <div class="dim-label">${d.label}</div>
+      <div class="dim-bar"><div class="dim-fill" style="width:${r.dimensions[d.key]}%"></div></div>
+      <div class="dim-val">${r.dimensions[d.key]}%</div>
+    </div>
+  `).join('');
+
+  /* Top 5 carrieres */
+  document.getElementById('topCareers').innerHTML = r.topCareers.map((c, i) => {
+    const matchClass = c.matchScore >= 75 ? 'match-high' : c.matchScore >= 50 ? 'match-med' : 'match-low';
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other';
+    return `
+      <div class="career-result animate-in stagger-${i + 1}" onclick="showCareerDetail('${c.id}')">
+        <div class="career-result-header">
+          <div class="left">
+            <div class="career-rank ${rankClass}">${i + 1}</div>
+            <h3><i class="fas ${c.icon}" style="color:var(--primary);margin-right:8px"></i>${c.title}</h3>
+            <p class="career-desc">${c.desc}</p>
+            ${!c.bacCompatible ? '<div class="bac-warn"><i class="fas fa-exclamation-triangle"></i> Filiere Bac non standard — passerelles possibles</div>' : ''}
+            <div class="career-meta">
+              <div class="career-meta-item"><i class="fas fa-coins"></i> ${c.salary}</div>
+              <div class="career-meta-item"><i class="fas fa-chart-line"></i> Demande : ${c.demand}</div>
+              <div class="career-meta-item"><i class="fas fa-graduation-cap"></i> ${c.majors[0]}</div>
+            </div>
+          </div>
+          <div class="career-match">
+            <div class="match-circle ${matchClass}">${c.matchScore}%</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ================================================================
+   DETAIL D'UNE CARRIERE
+   ================================================================ */
+function showCareerDetail(careerId) {
+  const c = CAREERS.find(x => x.id === careerId);
+  if (!c) return;
+  state.selectedCareer = c;
+
+  /* Calculer le score pour cette carriere si on a des resultats */
+  let matchHtml = '';
+  if (state.results) {
+    const found = state.results.allCareers.find(x => x.id === careerId);
+    if (found) {
+      const cls = found.matchScore >= 75 ? 'match-high' : found.matchScore >= 50 ? 'match-med' : 'match-low';
+      matchHtml = `<div class="match-circle ${cls}" style="width:64px;height:64px;font-size:1.1rem;position:absolute;top:24px;right:24px">${found.matchScore}%</div>`;
+    }
+  }
+
+  const streamName = BAC_STREAMS.find(s => s.id === state.selectedStream)?.name || '';
+
+  document.getElementById('careerDetailContent').innerHTML = `
+    <button class="detail-back" onclick="navigateTo('results')">
+      <i class="fas fa-arrow-left"></i> Retour aux resultats
+    </button>
+
+    <div class="detail-hero" style="position:relative">
+      ${matchHtml}
+      <h1><i class="fas ${c.icon}" style="margin-right:12px"></i>${c.title}</h1>
+      <p>${c.desc}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;font-size:.85rem;opacity:.85">
+        <span><i class="fas fa-coins" style="margin-right:6px"></i>${c.salary}</span>
+        <span><i class="fas fa-chart-line" style="margin-right:6px"></i>Demande : ${c.demand}</span>
+        ${!c.bac.includes(state.selectedStream) ? '<span style="color:#F5C27A"><i class="fas fa-exclamation-triangle" style="margin-right:6px"></i>Passerelle Bac recommandee</span>' : '<span style="color:#7DDBA3"><i class="fas fa-check" style="margin-right:6px"></i>Compatible avec votre Bac</span>'}
+      </div>
+    </div>
+
+    <!-- Parcours (Roadmap) -->
+    <div class="detail-card mb-24">
+      <h3><i class="fas fa-road"></i> Votre parcours recommande</h3>
+      <div class="roadmap">
+        ${c.path.map((step, i) => {
+          const dotClass = i === 0 ? 'step-bac' : i === c.path.length - 1 ? 'step-career' : i <= 2 ? 'step-diploma' : 'step-master';
+          return `
+            <div class="roadmap-step">
+              <div class="roadmap-line"></div>
+              <div class="roadmap-dot ${dotClass}"><i class="fas fa-${dotClass === 'step-bac' ? 'graduation-cap' : dotClass === 'step-career' ? 'flag-checkered' : 'book'}"></i></div>
+              <div class="roadmap-content">
+                <div class="step-label">${step.s}</div>
+                <h4>${step.l}</h4>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Formations recommandees -->
+      <div class="detail-card">
+        <h3><i class="fas fa-graduation-cap"></i> Formations recommandees</h3>
+        ${c.majors.map(m => `<div class="major-item"><i class="fas fa-circle"></i> ${m}</div>`).join('')}
+      </div>
+
+      <!-- Universites -->
+      <div class="detail-card">
+        <h3><i class="fas fa-university"></i> Universites et ecoles</h3>
+        ${getUniDetails(c).map(u => `
+          <div class="uni-item">
+            <i class="fas fa-circle" style="color:var(--primary)"></i>
+            <div>
+              <div style="font-weight:600">${u.name}</div>
+              <div class="uni-loc">${u.city}, ${u.country} — ${u.tuition}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="text-center mt-48">
+      <button class="btn btn-primary" onclick="navigateTo('universities')">
+        <i class="fas fa-search"></i> Explorer toutes les universites
+      </button>
+    </div>
+  `;
+
+  navigateTo('career-detail');
+}
+
+/* Recuperer les details des universites pour une carriere donnee */
+function getUniDetails(career) {
+  const results = [];
+  const seen = new Set();
+  career.unis.forEach(uniName => {
+    if (seen.has(uniName)) return;
+    seen.add(uniName);
+    const u = UNIVERSITIES.find(x => uniName.includes(x.name.split('(')[0].trim().split(' ')[0]));
+    if (u) {
+      results.push(u);
+    } else {
+      results.push({ name: uniName, city: '', country: '', tuition: 'Voir site officiel' });
+    }
+  });
+  return results.slice(0, 6);
+}
+
+/* ================================================================
+   PAGE : EXPLORATEUR D'UNIVERSITES
+   ================================================================ */
+function initUniversitiesPage() {
+  /* Filtres */
+  const filtersEl = document.getElementById('uniFilters');
+  const countries = [...new Set(UNIVERSITIES.map(u => u.country))].sort((a, b) => a === 'Maroc' ? -1 : 1);
+  const specsAll = [...new Set(UNIVERSITIES.flatMap(u => u.specs))].sort();
+
+  filtersEl.innerHTML = `
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" class="search-input" id="uniSearch" placeholder="Rechercher une universite..." oninput="filterUnis()">
+    </div>
+    <select class="filter-select" id="uniCountry" onchange="filterUnis()">
+      <option value="">Tous les pays</option>
+      ${countries.map(c => `<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select class="filter-select" id="uniSpec" onchange="filterUnis()">
+      <option value="">Toutes les specialites</option>
+      ${specsAll.map(s => `<option value="${s}">${s}</option>`).join('')}
+    </select>
+    ${state.selectedStream ? `
+      <select class="filter-select" id="uniBac" onchange="filterUnis()">
+        <option value="">Toutes les filieres Bac</option>
+        <option value="compatible" selected>Compatible ${BAC_STREAMS.find(s => s.id === state.selectedStream)?.name || ''}</option>
+        <option value="all">Toutes</option>
+      </select>
+    ` : ''}
+  `;
+
+  filterUnis();
+}
+
+function filterUnis() {
+  const search = (document.getElementById('uniSearch')?.value || '').toLowerCase();
+  const country = document.getElementById('uniCountry')?.value || '';
+  const spec = document.getElementById('uniSpec')?.value || '';
+  const bacFilter = document.getElementById('uniBac')?.value || '';
+
+  const filtered = UNIVERSITIES.filter(u => {
+    if (search && !u.name.toLowerCase().includes(search) && !u.city.toLowerCase().includes(search)) return false;
+    if (country && u.country !== country) return false;
+    if (spec && !u.specs.some(s => s.toLowerCase().includes(spec.toLowerCase()))) return false;
+    if (bacFilter === 'compatible' && state.selectedStream && !u.bac.includes(state.selectedStream)) return false;
+    return true;
+  });
+
+  document.getElementById('unisGrid').innerHTML = filtered.length === 0
+    ? '<p style="text-align:center;color:var(--text-muted);grid-column:1/-1;padding:40px">Aucune universite ne correspond a vos criteres.</p>'
+    : filtered.map(u => `
+      <div class="uni-card">
+        <div class="uni-card-header">
+          <h3>${u.name}</h3>
+          <span class="uni-country">${u.country}</span>
+        </div>
+        <div class="uni-city"><i class="fas fa-map-marker-alt"></i> ${u.city}</div>
+        <div class="uni-specs">
+          ${u.specs.slice(0, 4).map(s => `<span class="uni-spec">${s}</span>`).join('')}
+          ${u.specs.length > 4 ? `<span class="uni-spec" style="background:var(--bg-alt);color:var(--text-muted)">+${u.specs.length - 4}</span>` : ''}
+        </div>
+        <div class="uni-details">
+          <span><i class="fas fa-language"></i> ${u.lang}</span>
+          <span><i class="fas fa-money-bill"></i> ${u.tuition}</span>
+          <span><i class="fas fa-calendar"></i> ${u.deadline}</span>
+          <span><i class="fas fa-graduation-cap"></i> ${u.bac.length} filieres</span>
+        </div>
+      </div>
+    `).join('');
+}
+
+/* ================================================================
+   PAGE : PARCOURS DE CARRIERE
+   ================================================================ */
+let pathsListView = true; // true = grille, false = detail d'une carriere
+
+function initCareerPathsPage() {
+  pathsListView = true;
+  renderPathsList();
+}
+
+function renderPathsList(filter = '') {
+  const filtered = filter
+    ? CAREERS.filter(c => c.title.toLowerCase().includes(filter.toLowerCase()))
+    : CAREERS;
+
+  /* Grouper par categorie */
+  let html = '<div class="paths-grid">';
+  CAREER_CATS.forEach(cat => {
+    const careers = filtered.filter(c => c.cat === cat.id);
+    if (careers.length === 0) return;
+    careers.forEach(c => {
+      html += `
+        <div class="path-card" onclick="showPathDetail('${c.id}')">
+          <div class="path-icon" style="background:${cat.color}15;color:${cat.color}">
+            <i class="fas ${c.icon}"></i>
+          </div>
+          <div>
+            <h4>${c.title}</h4>
+            <p>${cat.name}</p>
+          </div>
+        </div>
+      `;
+    });
+  });
+  html += '</div>';
+
+  if (filtered.length === 0) {
+    html = '<p style="text-align:center;color:var(--text-muted);padding:40px">Aucune carriere trouvee.</p>';
+  }
+
+  document.getElementById('pathsContent').innerHTML = html;
+  pathsListView = true;
+}
+
+function filterPaths() {
+  const val = document.getElementById('pathSearch').value;
+  renderPathsList(val);
+}
+
+function showPathDetail(careerId) {
+  const c = CAREERS.find(x => x.id === careerId);
+  if (!c) return;
+  pathsListView = false;
+
+  const catInfo = CAREER_CATS.find(x => x.id === c.cat);
+
+  document.getElementById('pathsContent').innerHTML = `
+    <div class="path-viewer">
+      <button class="detail-back" onclick="initCareerPathsPage()">
+        <i class="fas fa-arrow-left"></i> Retour a la liste
+      </button>
+
+      <div class="detail-hero">
+        <h1><i class="fas ${c.icon}" style="margin-right:12px"></i>${c.title}</h1>
+        <p>${c.desc}</p>
+        <div style="margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);padding:4px 12px;border-radius:6px;font-size:.82rem">
+            <i class="fas ${catInfo?.icon || 'fa-tag'}"></i> ${catInfo?.name || ''}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-card mb-24">
+        <h3><i class="fas fa-road"></i> Parcours complet</h3>
+        <div class="roadmap">
+          ${c.path.map((step, i) => {
+            const dotClass = i === 0 ? 'step-bac' : i === c.path.length - 1 ? 'step-career' : i <= 2 ? 'step-diploma' : 'step-master';
+            return `
+              <div class="roadmap-step">
+                <div class="roadmap-line"></div>
+                <div class="roadmap-dot ${dotClass}"><i class="fas fa-${dotClass === 'step-bac' ? 'graduation-cap' : dotClass === 'step-career' ? 'flag-checkered' : 'book'}"></i></div>
+                <div class="roadmap-content">
+                  <div class="step-label">${step.s}</div>
+                  <h4>${step.l}</h4>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3><i class="fas fa-graduation-cap"></i> Formations</h3>
+          ${c.majors.map(m => `<div class="major-item"><i class="fas fa-circle"></i> ${m}</div>`).join('')}
+        </div>
+        <div class="detail-card">
+          <h3><i class="fas fa-info-circle"></i> Informations</h3>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="career-meta-item" style="font-size:.9rem"><i class="fas fa-coins" style="color:var(--accent)"></i> Salaire : ${c.salary}</div>
+            <div class="career-meta-item" style="font-size:.9rem"><i class="fas fa-chart-line" style="color:var(--success)"></i> Demande : ${c.demand}</div>
+            <div class="career-meta-item" style="font-size:.9rem"><i class="fas fa-graduation-cap" style="color:var(--primary)"></i> Filieres Bac : ${c.bac.map(b => BAC_STREAMS.find(s => s.id === b)?.name || b).join(', ')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ================================================================
+   ANIMATIONS AU SCROLL (IntersectionObserver)
+   ================================================================ */
+function initScrollAnimations() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate-in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step-card, .feature-card').forEach(el => {
+    observer.observe(el);
+  });
+}
+
+/* ================================================================
+   RACCOURCIS CLAVIER POUR LE TEST
+   ================================================================ */
+document.addEventListener('keydown', (e) => {
+  if (state.currentPage !== 'test') return;
+  if (e.key === 'a' || e.key === 'A' || e.key === '1') selectAnswer(0);
+  if (e.key === 'b' || e.key === 'B' || e.key === '2') selectAnswer(1);
+  if (e.key === 'c' || e.key === 'C' || e.key === '3') selectAnswer(2);
+  if (e.key === 'd' || e.key === 'D' || e.key === '4') selectAnswer(3);
+  if (e.key === 'ArrowLeft') prevQuestion();
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if (state.answers[state.currentQ] !== null) nextQuestion();
+  }
+});
+
+/* ================================================================
+   INITIALISATION
+   ================================================================ */
+function init() {
+  renderStreams();
+  initScrollAnimations();
+
+  /* Rendre la landing visible */
+  const landing = document.getElementById('page-landing');
+  landing.classList.add('active');
+  requestAnimationFrame(() => {
+    landing.classList.add('visible');
+  });
+}
+
+/* Lancer l'application */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
